@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Greek Final Practice</title>
+<style>
+:root {
+  --bg: #f4f5f9; --card: #fff; --soft: #eef0f5; --ink: #181a22; --mute: #636878;
+  --line: #dde0e8; --accent: #3b5bdb; --ok: #1f9d55; --bad: #d64545; --part: #c98a12;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1016; --card: #171a23; --soft: #1e222d; --ink: #e8eaf2; --mute: #9aa0b3;
+    --line: #2a2f3c; --accent: #7c95ff; --ok: #3ccf7f; --bad: #ff6b6b; --part: #f0b23a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1016; --card: #171a23; --soft: #1e222d; --ink: #e8eaf2; --mute: #9aa0b3;
+  --line: #2a2f3c; --accent: #7c95ff; --ok: #3ccf7f; --bad: #ff6b6b; --part: #f0b23a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: 20px; margin: 4px 0 12px; }
+.seg { display: flex; background: var(--soft); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { flex: 1; border: 0; background: none; color: var(--mute); padding: 10px 6px;
+  border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px #0002; }
+.hint { color: var(--mute); font-size: 13px; margin: 6px 2px 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--mute);
+  padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; }
+.chip.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  color: var(--mute); font-size: 14px; margin: 14px 2px 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.prompt { font-weight: 600; margin: 6px 0 10px; }
+.greek { font-family: "Gentium Plus", "SBL Greek", Palatino, "Palatino Linotype", Georgia, serif;
+  font-size: 24px; line-height: 1.45; margin: 4px 0 14px; }
+.greek u { text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+textarea { width: 100%; min-height: 56px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--soft); color: var(--ink); font: inherit; padding: 10px; resize: vertical; }
+.btn { border: 0; border-radius: 12px; padding: 13px 16px; font: inherit; font-weight: 700; cursor: pointer; width: 100%; }
+.primary { background: var(--accent); color: #fff; margin-top: 12px; }
+.grade { display: flex; gap: 8px; margin-top: 14px; }
+.grade .btn { color: #fff; }
+.miss { background: var(--bad); } .got { background: var(--ok); }
+.ans { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); white-space: pre-line; }
+.ans b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
+.ans .key { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.mine { border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 15px; background: var(--soft); }
+.mine.false, .mine.null { border-left: 4px solid var(--bad); }
+.mine.part { border-left: 4px solid var(--part); }
+.mine.true { border-left: 4px solid var(--ok); }
+.hook { border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 15px; background: color-mix(in srgb, var(--accent) 10%, var(--soft)); }
+.note { color: var(--mute); font-size: 14px; margin-top: 8px; }
+.bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.done { text-align: center; }
+.done .big { font-size: 40px; font-weight: 800; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.top h1 { margin-bottom: 12px; }
+.toggles { display: flex; gap: 6px; margin-bottom: 8px; }
+.tog { border: 1px solid var(--line); background: var(--card); color: var(--mute); border-radius: 10px;
+  width: 40px; height: 40px; font-size: 18px; cursor: pointer; opacity: .55; }
+.tog.on { border-color: var(--accent); opacity: 1; }
+.link { background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; padding: 0; }
+.opts { display: grid; gap: 8px; margin-top: 4px; }
+.opt { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 10px;
+  padding: 12px; font: inherit; text-align: left; cursor: pointer; }
+.opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, var(--soft)); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--soft)); }
+.sect { font-size: 13px; color: var(--mute); margin: 0 2px 6px; }
+.review { text-align: left; margin-top: 14px; font-size: 14px; }
+.review div { padding: 6px 0; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Greek Final Practice</h1>
+    <div class="toggles">
+      <button class="tog" id="sfxTog" aria-label="Sound effects">🔊</button>
+      <button class="tog" id="musicTog" aria-label="Music">🎵</button>
+    </div>
+  </div>
+  <div class="seg" id="mode">
+    <button data-m="final">Practice final</button>
+    <button data-m="quiz">Quizzes</button>
+    <button data-m="all">Study all</button>
+  </div>
+  <p class="hint" id="modeHint"></p>
+  <div class="chips" id="srcChips"></div>
+  <div class="chips" id="optChips"></div>
+  <div class="row"><span id="count"></span><button class="link" id="restart">Restart</button></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div style="height:12px"></div>
+  <div id="stage"></div>
+</div>
+<script src="early.js"></script>
+<script src="recent.js"></script>
+<script src="extra.js"></script>
+<script src="hooks.js"></script>
+<script src="sound.js"></script>
+<script>
+const CARDS = [...EARLY, ...RECENT, ...EXTRA];
+const QUIZZES = ["Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","Q9","Q10"];
+const QNAME = { Q1:"ch.1 vocab", Q2:"Nom/Voc/Acc", Q3:"Genitive", Q4:"Dative", Q5:"Article/Adj", Q6:"Ch. 12",
+  Q7:"Aspect", Q8:"Pres/Impf/Fut", Q9:"Aor/Perf/Plpf", Q10:"Participles" };
+const RECENT_Q = ["Q7","Q8","Q9","Q10"];
+const isQuiz = (c) => /^Q\d+$/.test(c.src);
+const isRecent = (c) => RECENT_Q.includes(c.src);
+const label = (c) => isQuiz(c) ? `Quiz ${c.src.slice(1)}` : c.src === "Passage" ? "Midterm passage" : c.src === "Translate" ? "Midterm translation" : c.src;
+// Practice final: how many of each kind. Newest quizzes carry the exam.
+const EXAM = [
+  ["Recent quizzes (7–10)", (c) => isRecent(c), 22],
+  ["Ch. 7–10 vocab", (c) => c.src === "Vocab", 6],
+  ["Ch. 7–9 concepts", (c) => c.src === "Concepts", 4],
+  ["Older quizzes (1–6)", (c) => isQuiz(c) && !isRecent(c), 5],
+  ["Midterm passages", (c) => c.src === "Passage" || c.src === "Translate", 3],
+];
+// Exam order: vocab, then questions, then classify, then translation.
+const SECTION = (c) => c.opts || c.sec === "Vocab" || c.src === "Vocab" ? 0
+  : /Classify|Aspect/.test(c.sec) || c.src === "Passage" || /2\.4[a-f]/.test(c.n) ? 2
+  : /Translat/.test(c.sec) || c.src === "Translate" ? 3 : /Extra/.test(c.sec) ? 4 : 1;
+const SECT_NAME = ["Vocab", "Questions", "Classify & aspect", "Translation", "Extra credit"];
+const HINT = {
+  final: "A fresh 40-question practice final each time: mostly quizzes 7–10, plus ch. 7–10 vocab and concepts, with some quizzes 1–6 and midterm passages.",
+  quiz: "Every quiz word for word. Pick which ones.",
+  all: "Everything, shuffled. Quizzes 7–10 come up three times as often.",
+};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("gfp:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("gfp:" + k, JSON.stringify(v)); } catch {} },
+};
+let S = store.get("settings", { mode: "final", quiz: [...RECENT_Q], wrongHere: false, inOrder: false });
+S.sfx ??= true; S.music ??= false;
+let misses = store.get("misses", {});
+let history = store.get("history", []); // past practice-final scores
+let deck = [], pos = 0, right = 0, shown = false, streak = 0, picked = null, log = [];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function exam() {
+  const used = new Set(), out = [];
+  for (const [, test, n] of EXAM) {
+    // cards missed before are twice as likely to be drawn
+    const pool = shuffle(CARDS.filter((c) => test(c) && !used.has(c.id)))
+      .sort((a, b) => (misses[b.id] ? 1 : 0) - (misses[a.id] ? 1 : 0) + (Math.random() - 0.5));
+    for (const c of pool.slice(0, n)) { used.add(c.id); out.push(c); }
+  }
+  return out.map((c) => [SECTION(c), Math.random(), c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+}
+function build() {
+  let cards;
+  if (S.mode === "final") cards = S.wrongHere ? shuffle(CARDS.filter((c) => misses[c.id])) : exam();
+  else {
+    cards = S.mode === "quiz" ? CARDS.filter((c) => S.quiz.includes(c.src)) : CARDS.flatMap((c) => isRecent(c) ? [c, c, c] : [c]);
+    if (S.wrongHere) cards = [...new Set(cards)].filter((c) => misses[c.id]);
+    if (!(S.mode === "quiz" && S.inOrder)) {
+      shuffle(cards);
+      for (let i = 1; i < cards.length; i++) if (cards[i] === cards[i - 1]) {
+        const j = cards.findIndex((c, k) => k > i && c !== cards[i] && cards[k - 1] !== cards[i]);
+        if (j > 0) [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+    }
+  }
+  window._finished = false;
+  deck = cards; pos = 0; right = 0; shown = false; streak = 0; picked = null; log = [];
+  render();
+}
+function chips() {
+  $("mode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === S.mode));
+  $("modeHint").textContent = HINT[S.mode];
+  $("srcChips").innerHTML = S.mode !== "quiz" ? "" : QUIZZES.map((k) =>
+    `<button class="chip ${S.quiz.includes(k) ? "on" : ""}" data-src="${k}">${k} · ${QNAME[k]}</button>`).join("");
+  const opts = [["wrongHere", "Only ones I've missed"]];
+  if (S.mode === "quiz") opts.push(["inOrder", "In quiz order"]);
+  $("optChips").innerHTML = opts.map(([k, l]) => `<button class="chip ${S[k] ? "on" : ""}" data-opt="${k}">${l}</button>`).join("")
+    + (S.mode === "final" && history.length ? `<span class="hint" style="margin:6px 4px">Past finals: ${history.slice(-5).map((h) => h + "%").join(" · ")}</span>` : "");
+}
+function finish(st, total) {
+  const pct = Math.round((right / total) * 100);
+  if (!window._finished) {
+    window._finished = true; Sound.play("finish", pct);
+    if (S.mode === "final" && !S.wrongHere) { history.push(pct); store.set("history", history); chips(); }
+  }
+  const missed = log.filter((x) => !x.ok);
+  const owed = Object.keys(misses).length;
+  st.innerHTML = `<div class="card done"><div class="big">${pct}%</div><p>${right} of ${total} right.</p>
+    ${missed.length ? `<div class="review"><b>Missed this time</b>${missed.map((x) => `<div><span class="tag">${esc(label(x.c))}${x.c.n != null ? " #" + x.c.n : ""}</span><br>${x.c.g ? `<span class="greek" style="font-size:17px">${x.c.g}</span><br>` : esc(x.c.p) + "<br>"}<b style="display:inline;text-transform:none;letter-spacing:0">→</b> ${esc(x.c.a).replace(/\n/g, "<br>")}</div>`).join("")}</div>` : ""}
+    ${owed ? `<button class="btn primary" id="drillMisses">Drill the ${owed} I keep missing</button>` : ""}
+    <button class="btn primary" id="again">${S.mode === "final" ? "New practice final" : "Go again"}</button></div>`;
+  $("again").onclick = () => { S.wrongHere = false; save(); build(); };
+  if ($("drillMisses")) $("drillMisses").onclick = () => { S.wrongHere = true; save(); build(); };
+}
+function render() {
+  chips();
+  const total = deck.length;
+  $("count").textContent = total ? `${Math.min(pos + 1, total)} / ${total} · ${right} right` : "";
+  $("barFill").style.width = total ? `${(pos / total) * 100}%` : "0";
+  const st = $("stage");
+  if (!total) { st.innerHTML = `<div class="card done"><p>No cards match. Turn a filter off.</p></div>`; return; }
+  if (pos >= total) return finish(st, total);
+  const c = deck[pos];
+  const tag = `${label(c)} · ${c.sec}${isQuiz(c) && c.n != null ? " #" + c.n : ""}`;
+  const sect = S.mode === "final" && !S.wrongHere && (pos === 0 || SECTION(deck[pos - 1]) !== SECTION(c)) ? `<div class="sect">Part ${SECTION(c) + 1} · ${SECT_NAME[SECTION(c)]}</div>` : "";
+  let html = `${sect}<div class="card"><div class="tag">${esc(tag)}</div>
+    <div class="prompt">${esc(c.p).replace(/\n/g, "<br>")}</div>
+    ${c.g ? `<div class="greek">${c.g}</div>` : ""}`;
+  if (c.opts) {
+    html += `<div class="opts">${c.opts.map((o) => `<button class="opt ${picked == null ? "" : o === c.a ? "right" : o === picked ? "wrong" : ""}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  } else html += `<textarea id="try" placeholder="Your answer (optional)"></textarea>`;
+  if (!shown) {
+    if (!c.opts) html += `<button class="btn primary" id="reveal">Show answer</button>`;
+    html += `</div>`;
+  } else {
+    html += `<div class="ans"><b>Answer</b><div class="key">${esc(c.a)}</div>`;
+    if (isQuiz(c) && c.mine !== undefined) {
+      const mark = c.ok === true ? "✓" : c.ok === "part" ? "½" : "✗";
+      html += `<div class="mine ${c.ok}"><b>On the quiz you wrote ${mark}</b>${c.mine ? esc(c.mine) : "<i>(left blank)</i>"}</div>`;
+    }
+    const hook = window.HOOKS && HOOKS[c.g];
+    if (hook) html += `<div class="hook"><b>Memory hook</b>${esc(hook.icon)} ${esc(hook.mn)}</div>`;
+    if (c.note) html += `<div class="note">${esc(c.note)}</div>`;
+    html += `</div>`;
+    html += c.opts ? `<button class="btn primary" id="next">Next</button></div>`
+      : `<div class="grade"><button class="btn miss" id="miss">Missed it</button><button class="btn got" id="got">Got it</button></div></div>`;
+  }
+  st.innerHTML = html;
+  const t = $("try");
+  if (t) { t.value = window._draft || ""; t.oninput = () => (window._draft = t.value); }
+  if (c.opts && picked == null) st.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { picked = b.dataset.o; shown = true; Sound.play(picked === c.a ? "got" : "miss", 0); render(); }));
+  if (!shown) { if (!c.opts) $("reveal").onclick = reveal; }
+  else if (c.opts) $("next").onclick = () => grade(picked === c.a, true);
+  else { $("got").onclick = () => grade(true); $("miss").onclick = () => grade(false); }
+}
+function reveal() { shown = true; Sound.play("reveal"); render(); }
+function grade(ok, quiet) {
+  const c = deck[pos];
+  if (!quiet) Sound.play(ok ? "got" : "miss", ok ? ++streak : (streak = 0));
+  log.push({ c, ok });
+  if (ok) { right++; if (misses[c.id] && --misses[c.id] <= 0) delete misses[c.id]; }
+  else {
+    misses[c.id] = 2; // get it right twice to clear it
+    // in practice, bring it back a few cards later; in the practice final, don't (it's a test)
+    if (S.mode !== "final" || S.wrongHere) deck.splice(Math.min(pos + 4, deck.length), 0, c);
+  }
+  store.set("misses", misses);
+  pos++; shown = false; picked = null; window._draft = "";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function save() { store.set("settings", S); }
+function syncSound() { Sound.sfxOn = S.sfx; $("sfxTog").classList.toggle("on", S.sfx); $("musicTog").classList.toggle("on", S.music); }
+$("sfxTog").onclick = () => { S.sfx = !S.sfx; save(); syncSound(); Sound.play("reveal"); };
+$("musicTog").onclick = () => { S.music = !S.music; save(); syncSound(); S.music ? Sound.startMusic() : Sound.stopMusic(); };
+document.addEventListener("pointerdown", () => { Sound.unlock(); if (S.music) Sound.startMusic(); }, { once: true });
+syncSound();
+$("mode").onclick = (e) => { const m = e.target.dataset.m; if (!m) return; S.mode = m; S.wrongHere = false; save(); build(); };
+$("srcChips").onclick = (e) => {
+  const k = e.target.dataset.src; if (!k) return;
+  S.quiz = S.quiz.includes(k) ? S.quiz.filter((x) => x !== k) : [...S.quiz, k];
+  save(); build();
+};
+$("optChips").onclick = (e) => { const k = e.target.dataset.opt; if (!k) return; S[k] = !S[k]; save(); build(); };
+$("restart").onclick = build;
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "TEXTAREA" && !(e.key === "Enter" && (e.metaKey || e.ctrlKey))) return;
+  if (pos >= deck.length || deck[pos].opts) return;
+  if (!shown && (e.key === " " || e.key === "Enter")) { e.preventDefault(); reveal(); }
+  else if (shown && (e.key === "1" || e.key === "ArrowLeft")) grade(false);
+  else if (shown && (e.key === "2" || e.key === "ArrowRight")) grade(true);
+});
+build();
+</script>
+</body>
+</html>
