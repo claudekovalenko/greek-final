@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sample Final Exam</title>
+<style>
+:root { --bg: #f4f5f9; --paper: #fff; --ink: #181a22; --mute: #636878; --line: #dde0e8; --accent: #3b5bdb; --key: #eef3ff; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1016; --paper: #171a23; --ink: #e8eaf2; --mute: #9aa0b3; --line: #2a2f3c; --accent: #7c95ff; --key: #1c2440; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0e1016; --paper: #171a23; --ink: #e8eaf2; --mute: #9aa0b3; --line: #2a2f3c; --accent: #7c95ff; --key: #1c2440; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, "Times New Roman", serif; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line);
+  font-family: system-ui, -apple-system, sans-serif; }
+.bar a, .bar button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.bar button.on { border-color: var(--accent); color: var(--accent); }
+.paper { max-width: 760px; margin: 16px auto 48px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 24px 20px; }
+h1 { text-align: center; font-size: 20px; font-weight: normal; margin: 0 0 4px; }
+.sub { text-align: center; color: var(--mute); font-size: 14px; margin-bottom: 20px; }
+h2 { font-size: 17px; margin: 28px 0 6px; }
+h3 { font-size: 15px; font-weight: normal; margin: 16px 0 6px; }
+.q { margin: 14px 0; }
+.g { font-family: "Gentium Plus", "SBL Greek", Palatino, "Palatino Linotype", Georgia, serif; font-size: 19px; }
+.g u { text-decoration-color: var(--accent); text-underline-offset: 3px; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
+td.g { width: 40%; }
+.k { display: none; background: var(--key); border-left: 3px solid var(--accent); padding: 6px 10px; margin-top: 6px; border-radius: 4px;
+  font: 14px/1.45 system-ui, -apple-system, sans-serif; white-space: pre-line; }
+td .k { margin-top: 4px; }
+body.key .k { display: block; }
+.q.open .k { display: block; }
+.q { cursor: pointer; }
+.space { height: 36px; }
+body.key .space { display: none; }
+.diag { font-family: ui-monospace, Menlo, monospace; font-size: 14px; white-space: pre; overflow-x: auto; }
+.tip { color: var(--mute); font: 13px system-ui, sans-serif; text-align: center; margin-top: -10px; }
+@media print { h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./">← App</a>
+  <button id="keyBtn">Show answer key</button>
+  <button onclick="print()">Print / PDF</button>
+</div>
+<div class="paper" id="paper"></div>
+<script>
+// A sample final built on the midterm's layout. Weighted to ch. 6–10 (quizzes 7–10);
+// items marked "(review)" are from before the midterm.
+const u = (s) => s.replace(/\*([^*]+)\*/g, "<u>$1</u>");
+const EXAM = [
+  { h: "1. Vocabulary (25 pts total)" },
+  { h3: "1.1 Write the correct meaning next to the vocab word", table2: [
+    ["δοκιμάζω", "I examine, test, prove"], ["κωλύω", "I hinder, prevent"], ["ῥύομαι", "I rescue, deliver"], ["πειρασμός, ὁ", "temptation, trial, test"],
+    ["κληρονομέω", "I inherit, obtain"], ["μεριμνάω", "I am anxious, worry"], ["ἀρέσκω", "I please"], ["κρύπτω", "I hide, conceal"],
+    ["θλῖψις, -εως, ἡ", "tribulation, affliction (review)"], ["ἱκανός", "sufficient, able, worthy (review)"]] },
+  { h3: "1.2 Matching", match: [
+    ["παράπτωμα, τό", "1. I hold back, hold fast", "2"], ["κατακρίνω", "2. Transgression, trespass", "4"], ["καταλύω", "3. I accomplish, achieve", "5"],
+    ["κατέχω", "4. I condemn", "1"], ["κατεργάζομαι", "5. I throw down, destroy", "3"]] },
+  { h3: "1.3 True or False: Circle the correct answer", tf: [
+    ["ὑψόω means I exalt, lift up", "TRUE"], ["παλαιός means new", "FALSE — old, former"], ["πάσχω means I rejoice", "FALSE — I suffer"],
+    ["θησαυρός means treasure", "TRUE"], ["ἐπαύριον means yesterday", "FALSE — tomorrow"]] },
+  { h3: "1.4 Multiple Choice: Circle the correct answer", mc: [
+    ["πόλεμος", ["Harbor", "War", "City", "Wall"], "War"], ["ποιμήν", ["Shepherd", "Fisherman", "Servant", "Priest"], "Shepherd"],
+    ["γρηγορέω", ["I sleep", "I am watchful", "I pray", "I wander"], "I am watchful"], ["κλαίω", ["I laugh", "I weep", "I call", "I shout"], "I weep"],
+    ["δῶρον", ["Gift", "Door", "Word", "Law"], "Gift"]] },
+
+  { h: "2. Categories (35 pts total)" },
+  { q: "2.1 Name the three verbal aspects AND the tense-forms that go with each. (6pts)", k: "Imperfective — present, imperfect\nPerfective — aorist\nStative — perfect, pluperfect" },
+  { q: "2.2 Name the four types of verbs, and say which are telic and which are atelic. (4pts)", k: "Telic: Performance · Punctual (prefer the aorist)\nAtelic: Stative · Activity (prefer the present/imperfect)" },
+  { q: "2.3 Name five categories of the present tense. (5pts)", k: "Any five: Progressive · Durative · Iterative · Gnomic · Instantaneous · Historical · Tendential · Futuristic · Perfective" },
+  { q: "2.4 What are the four uses of the imperfect? (4pts)", k: "Progressive · Inceptive · Iterative · Tendential" },
+  { q: "2.5 What are the five uses of the future? (5pts)", k: "Predictive · Imperatival · Deliberative · Gnomic · Progressive" },
+  { q: "2.6 Name five categories of the aorist. (5pts)", k: "Any five: Constative · Inceptive · Culminative · Gnomic · Epistolary · Futuristic · Dramatic" },
+  { q: "2.7 What are the 2 main categories of participles? AND list four types of adverbial participles. (6pts)", k: "Adjectival · Verbal\nAdverbial (any four): Temporal · Manner · Means · Cause · Condition · Concession · Purpose · Result" },
+
+  { h: "3. Translation & Parsing (32 pts)" },
+  { q: "3.1 ὅσοι δὲ ἔλαβον αὐτόν, ἔδωκεν αὐτοῖς ἐξουσίαν τέκνα θεοῦ γενέσθαι, τοῖς πιστεύουσιν εἰς τὸ ὄνομα αὐτοῦ (12pts)", g: true, k: "But as many as received him, he gave them authority to become children of God — to those who believe in his name. (John 1:12)" },
+  { q: "3.2 Ἐγερθεὶς παράλαβε τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ πορεύου εἰς γῆν Ἰσραήλ (5pts)", g: true, k: "Get up, take the child and his mother, and go into the land of Israel. (Matt 2:20)" },
+  { q: "3.3 μαρτυρεῖ περὶ αὐτοῦ καὶ κέκραγεν λέγων (5pts)", g: true, k: "He testifies about him and has cried out (cries out), saying … (John 1:15)" },
+  { q: "3.4 Parse τεθνήκασιν (5pts)", g: true, k: "Perfect active indicative, 3rd plural, from θνῄσκω — “they have died” (are dead)." },
+  { q: "3.5 Parse πιστεύουσιν in 3.1 (5pts)", g: true, k: "Present active participle, dative plural masculine, from πιστεύω — “to those who believe.” (The same form can be present active indicative 3rd plural; the article τοῖς shows it is the participle here.)" },
+
+  { h: "4. Classification (20 pts)" },
+  { p: "Classify all the underlined words" },
+  ...[
+    ["ἱλαρὸν δότην *ἀγαπᾷ* ὁ θεός", "Gnomic present — a timeless truth: God loves a cheerful giver. (2 Cor 9:7)"],
+    ["πολλάκις *πίπτει* εἰς τὸ πῦρ", "Iterative present — he often falls (again and again). (Matt 17:15)"],
+    ["καὶ *ἔρχεται* πρὸς τοὺς μαθητάς", "Historical present — a past event told in the present for vividness. (Matt 26:40)"],
+    ["μετὰ τρεῖς ἡμέρας *ἐγείρομαι*", "Futuristic present — “I will rise.” (Matt 27:63)"],
+    ["ἔστη καὶ *περιεπάτει*", "Inceptive imperfect — he began to walk. (Acts 3:8)"],
+    ["ἐδίωκον τὴν ἐκκλησίαν τοῦ θεοῦ καὶ *ἐπόρθουν* αὐτήν", "Tendential imperfect — tried to destroy it (didn't finish). (Gal 1:13)"],
+    ["ἅγιοι *ἔσεσθε*, ὅτι ἐγὼ ἅγιός εἰμι", "Imperatival future — “you shall be holy.” (1 Pet 1:16)"],
+    ["δι᾿ ὑμᾶς *ἐπτώχευσεν* πλούσιος ὤν", "Inceptive aorist — he became poor. (2 Cor 8:9)"],
+    ["ἐγὼ γὰρ *ἔμαθον* ἐν οἷς εἰμι αὐτάρκης εἶναι", "Culminative aorist — I have (finally) learned. (Phil 4:11)"],
+    ["ἰδοὺ *ἦλθεν* κύριος ἐν ἁγίαις μυριάσιν αὐτοῦ", "Futuristic aorist — the Lord comes: future told as done, it's that certain. (Jude 14)"],
+    ["τὸν καλὸν ἀγῶνα *ἠγώνισμαι*", "Consummative perfect — stresses the finished action: I have fought. (2 Tim 4:7)"],
+    ["*ἀφέωνταί* σοι αἱ ἁμαρτίαι σου", "Intensive perfect — stresses the present state: your sins ARE forgiven. (Luke 5:20)"],
+    ["*πορευθέντες* οὖν μαθητεύσατε πάντα τὰ ἔθνη", "Attendant circumstance participle — GO and make disciples. (Matt 28:19)"],
+    ["ἦν γὰρ *διδάσκων* αὐτούς", "Periphrastic participle — ἦν + participle: he was teaching. (Mark 1:22)"],
+    ["*ὁ πιστεύων* εἰς αὐτὸν οὐ κρίνεται", "Substantival participle — the one who believes. (John 3:18)"],
+    ["Ἰωσὴφ … δίκαιος *ὢν* καὶ μὴ θέλων αὐτὴν δειγματίσαι", "Adverbial participle — cause: because he was righteous. (Matt 1:19)"],
+    ["νομικός τις ἀνέστη *ἐκπειράζων* αὐτόν", "Adverbial participle — purpose: stood up to test him. (Luke 10:25)"],
+    ["ὄνομα *αὐτῷ* Ἰωάννης (review)", "Dative of possession — his name was John. (John 1:6)"],
+    ["βάπτισμα *μετανοίας* (review)", "Genitive of description — a repentance baptism. (Mark 1:4)"],
+    ["*τεσσεράκοντα ἡμέρας* (review)", "Accusative of measure (extent of time) — for forty days. (Mark 1:13)"],
+  ].map(([g, k], i) => ({ q: `4.${i + 1} ${u(g)}`, g: true, k })),
+
+  { h: "5. Sentence Diagram" },
+  { q: "Sentence diagram the following…<br>ἐγένετο Ἰωάννης [ὁ] βαπτίζων ἐν τῇ ἐρήμῳ καὶ κηρύσσων βάπτισμα μετανοίας εἰς ἄφεσιν ἁμαρτιῶν", g: true, tall: true, diag:
+    "Ἰωάννης | ἐγένετο            subject | verb\n   [ὁ] βαπτίζων               participle → Ἰωάννης\n      ἐν τῇ ἐρήμῳ             where → βαπτίζων\n   καὶ                        joins the two participles\n   κηρύσσων                   participle → Ἰωάννης\n      βάπτισμα                direct object\n         μετανοίας            genitive (description)\n         εἰς ἄφεσιν           purpose\n            ἁμαρτιῶν          genitive (objective)" },
+
+  { h: "6. Chapter 10 Items (9 pts)" },
+  { q: "6.1 What is a participle? (3pts)", k: "A verbal adjective: like a verb it has tense (aspect) and voice and can take objects; like an adjective it has gender, case and number and can modify or stand in for a noun." },
+  { q: "6.2 What is an attendant circumstance participle? (3pts)", k: "A participle that tells an action alongside the main verb and takes on its mood — translate as a finite verb + “and” (πορευθέντες μαθητεύσατε, “go and make disciples”). Usually an aorist participle before an aorist main verb." },
+  { q: "6.3 What is a periphrastic participle? (3pts)", k: "An anarthrous participle with a form of εἰμί; the two together make one verb idea (ἦν διδάσκων, “he was teaching”)." },
+
+  { h: "7. Further Classification (18 pts)" },
+  { p: "For each underlined verb (1) name the tense and aspect and (2) classify/categorize it:" },
+  { q: `<span class="g">${u("*Τελευτήσαντος* δὲ τοῦ Ἡρῴδου ἰδοὺ ἄγγελος κυρίου *φαίνεται* κατ᾽ ὄναρ τῷ Ἰωσὴφ ἐν Αἰγύπτῳ λέγων, Ἐγερθεὶς *παράλαβε* τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ *πορεύου* εἰς γῆν Ἰσραήλ· *τεθνήκασιν* γὰρ οἱ ζητοῦντες τὴν ψυχὴν τοῦ παιδίου. ὁ δὲ ἐγερθεὶς παρέλαβεν τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ *εἰσῆλθεν* εἰς γῆν Ἰσραήλ.")}</span> (Matt 2:19–21)`, tall: true,
+    k: "Τελευτήσαντος — aorist participle, perfective · genitive absolute (“when Herod had died”)\nφαίνεται — present, imperfective · historical present\nπαράλαβε — aorist imperative, perfective · specific command (one occasion)\nπορεύου — present imperative, imperfective · lexical determination (verbs of motion come in the present)\nτεθνήκασιν — perfect, stative · intensive perfect (they are dead now)\nεἰσῆλθεν — aorist, perfective · constative aorist" },
+
+  { h: "Extra Credit (14 pts)" },
+  { q: "E.1 Describe the difference between telic and atelic verbs. (+2pts)", k: "Telic: built-in end point (performance, punctual) — prefer the aorist.\nAtelic: no built-in end point (stative, activity) — prefer the present/imperfect." },
+  { q: "E.2 What does the perfect tense normally emphasize: the action or the result? (+1pt)", k: "The result — the present state." },
+  { q: "E.3 What's the difference between an inceptive aorist and a culminative aorist? (+2pts)", k: "Inceptive: the beginning (“became, began to”). Culminative: the end/cessation (“finally”)." },
+  { q: "E.4 Give two reasons an author would use the historical present. (+2pts)", k: "Vividness · literary prominence (to highlight a part of the story)." },
+  { q: "E.5 What's the difference between the perfect and the pluperfect? (+2pts)", k: "Both stative. Perfect: the resulting state stands now. Pluperfect: it stood in the past (“had …”)." },
+  { q: "E.6 Classify the underlined word: <span class='g'><u>ἀποκριθεὶς</u> δὲ ὁ Πέτρος εἶπεν αὐτῷ</span> (+1pt)", k: "Redundant (pleonastic) participle." },
+  { q: "E.7 κοινωνία means…? (+1pt)", k: "fellowship, participation, sharing" },
+  { q: "E.8 List as many “other verbal participles” as you can. (+.5 each)", k: "Attendant circumstance · Periphrastic · Redundant · Imperatival · Indirect discourse · Complementary · Genitive absolute" },
+  { q: "E.9 Explain the Granville Sharp rule. (review, +1pt)", k: "One article + two singular, personal, non-proper nouns in the same case joined by καί → the same person." },
+  { q: "E.10 What is the difference between agency and means? (review, +2pts)", k: "Agency: a person does it. Means: an impersonal instrument is used." },
+];
+const tdk = (k) => `<div class="k">${k}</div>`;
+const html = [`<h1>GREK 6003: Final Exam — Practice</h1><div class="sub">Sample exam in the midterm's format · Ch. 6–10 with review</div><p class="tip">Tap a question to see its answer, or show the whole key.</p>`];
+for (const x of EXAM) {
+  if (x.h) html.push(`<h2>${x.h}</h2>`);
+  else if (x.h3) {
+    html.push(`<h3>${x.h3}</h3>`);
+    if (x.table2) { let r = ""; for (let i = 0; i < x.table2.length; i += 2) r += `<tr>${[x.table2[i], x.table2[i + 1]].map(([g, k]) => `<td class="q"><span class="g">${g}</span>${tdk(k)}</td>`).join("")}</tr>`; html.push(`<table>${r}</table>`); }
+    if (x.match) html.push(`<table>${x.match.map(([g, d, n]) => `<tr><td class="g q">${g}${tdk("→ " + n)}</td><td>${d}</td></tr>`).join("")}</table>`);
+    if (x.tf) html.push(`<table>${x.tf.map(([s, k]) => `<tr><td class="q"><b class="g" style="font-size:17px">${s}</b>${tdk(k)}</td><td style="text-align:center;width:38%">TRUE &nbsp;or&nbsp; FALSE</td></tr>`).join("")}</table>`);
+    if (x.mc) html.push(`<table>${x.mc.map(([g, o, k]) => `<tr><td class="q"><b class="g" style="font-size:17px">${g}</b>${tdk(k)}</td>${o.map((y) => `<td style="text-align:center">${y}</td>`).join("")}</tr>`).join("")}</table>`);
+  } else if (x.p) html.push(`<p>${x.p}</p>`);
+  else html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}<div class="space" style="${x.tall ? "height:120px" : ""}"></div></div>`);
+}
+html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div></div>`);
+document.getElementById("paper").innerHTML = html.join("");
+document.getElementById("paper").addEventListener("click", (e) => { const q = e.target.closest(".q"); if (q) q.classList.toggle("open"); });
+const btn = document.getElementById("keyBtn");
+btn.onclick = () => { const on = document.body.classList.toggle("key"); btn.classList.toggle("on", on); btn.textContent = on ? "Hide answer key" : "Show answer key"; };
+</script>
+</body>
+</html>
