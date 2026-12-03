@@ -46,7 +46,7 @@ const { TR, plainGreek } = await import('./translations.mjs');
 for (const c of J.cards) for (const e of c.examples || []) {
   if (!/\*[^*]+\*/.test(e.greek) || e.ref === 'The paradigm') continue;
   const ch = chOf(c);
-  classify.push({ g: e.greek.replace(/\*([^*]+)\*/g, '<u>$1</u>') + (e.ref ? ` (${e.ref})` : ''), a: `${c.name} — ${c.oneLine}`, note: [e.english?.replace(/\*/g, ''), e.note].filter(Boolean).join(' · '), tr: e.english?.replace(/\*/g, ''), recent: isNew(ch), ch, set: c.set });
+  classify.push({ g: e.greek.replace(/\*([^*]+)\*/g, '<u>$1</u>') + (e.ref ? ` (${e.ref})` : ''), a: `${c.name} — ${c.oneLine}`, note: [e.english?.replace(/\*/g, ''), e.note].filter(Boolean).join(' · '), cid: c.id, tr: e.english?.replace(/\*/g, ''), recent: isNew(ch), ch, set: c.set });
 }
 const PTC = [
   ['καὶ νηστεύσας ἡμέρας τεσσεράκοντα … ὕστερον <u>ἐπείνασεν</u>', null],
@@ -70,6 +70,38 @@ const PTC = [
 ].filter(([, a]) => a);
 for (const [g, a] of PTC) classify.push({ g, a, tr: TR[plainGreek(g)], recent: true, ch: 10, set: 'participle' });
 for (const c of QUIZ) if (/Classify|Aspect/.test(c.sec) || /^2\.4[a-f]$/.test(c.n)) classify.push({ g: c.g, p: c.p, a: c.a, note: c.note, tr: TR[plainGreek(c.g)], recent: RECENT(c.src), from: c.src });
+// Link every quiz/participle item to its concept card (or a ch. 10 participle explanation).
+const { PTC_EXPL } = await import('./explain.mjs');
+const nw = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !['the', 'of', 'as', 'a', 'an', 'with', 'to'].includes(w));
+const MANUAL = { 'nominative subject': 'subject', 'redundant pleonastic': null, 'genitive source possession': 'genitive-source', 'dative place locative': 'dative-place', 'dative means': 'dative-means', 'dative agency': 'dative-agency', 'dative sphere': 'dative-sphere', 'predicate nominative': 'predicate-nominative', 'nominative apposition paulos': 'nominative-apposition', 'nominative apposition': 'nominative-apposition', 'adverbial': null, 'accusative direct object': 'direct-object', 'dative indirect object': 'dative-indirect-object', 'nominative in apposition': 'nominative-apposition',
+  'dative of place locative': 'dative-place', 'monadic': 'article-monadic', 'article par excellence': 'article-par-excellence', 'article with an abstract noun': 'article-abstract',
+  'article as a personal pronoun': 'article-pron-personal', 'article as personal pronoun': 'article-pron-personal', 'attributive first attributive position': 'adj-attributive',
+  'attributive second attributive position': 'adj-attributive', 'predicate': 'adj-predicate', 'substantival': 'adj-substantival', 'attributive': 'adj-attributive', 'imperfective': 'aspect-imperfective',
+  'perfective': 'aspect-perfective', 'stative': 'aspect-stative', 'genitive of source possession': 'genitive-source', 'separation apart from': 'genitive-separation' };
+const head = (a) => a.split(/ — |: | \(|\./)[0].trim();
+for (const x of classify) {
+  if (x.cid) continue;
+  const h = head(x.a), key = nw(h).join(' ');
+  if (x.set === 'participle' || (x.from === 'Q10' && !/^(Imperfective|Perfective|Stative|Infinite|Finite)/.test(x.a))) {
+    const sub = (x.a.match(/^Adverbial — (\w+)/) || [])[1];
+    const k = sub || Object.keys(PTC_EXPL).find((k) => key.startsWith(k.split(' ')[0]));
+    if (k && PTC_EXPL[k]) { x.ex = PTC_EXPL[k]; continue; }
+  }
+  if (/^Infinite|^Finite/.test(x.a)) { const f = /^Finite/.test(x.a); x.ex = { name: f ? 'Finite verb' : 'Non-finite (infinite) verb', eli5: f ? 'A finite verb has a person and number — someone is doing it: “he entered.”' : 'Participles and infinitives have no person — no one is “doing” them on their own.', spotIt: 'Has a personal ending (-ω, -εις, -ει, -ομεν …, -εν, -ον)? Finite. Participle or infinitive ending? Non-finite.' }; continue; }
+  const full = nw(x.a.split(/\.|\(|:/)[0]).join(' ');
+  let id = MANUAL[full] || MANUAL[key];
+  if (!id) {
+    const cas = /genitive/i.test(x.a) || x.from === 'Q3' ? 'genitive-' : /dative/i.test(x.a) || x.from === 'Q4' ? 'dative-' : /nominative/i.test(x.a) ? '' : null;
+    const kw = nw(h).filter((w) => !['genitive', 'dative'].includes(w)); let best = null, bs = 0;
+    for (const c of J.cards) { if (cas && !c.id.startsWith(cas)) continue; const cw = nw(c.name); const sc = kw.filter((w) => cw.includes(w)).length / Math.max(cw.length, kw.length); if (sc > bs) { bs = sc; best = c; } }
+    if (bs >= 0.5) id = best.id;
+  }
+  if (id) x.cid = id; else if (x.set !== 'participle') console.warn('no concept for:', h);
+}
+for (const x of classify) if (x.set === 'participle' && !x.ex) { const k = Object.keys(PTC_EXPL).find((k) => nw(head(x.a)).join(' ').startsWith(k)); if (k) x.ex = PTC_EXPL[k]; }
+const usedIds = new Set(classify.map((x) => x.cid).filter(Boolean));
+const concepts = Object.fromEntries(J.cards.filter((c) => usedIds.has(c.id)).map((c) => [c.id, { name: c.name, eli5: c.eli5, spotIt: c.spotIt, mnemonic: c.mnemonic }]));
+console.log('classify linked:', classify.filter((x) => x.cid).length, '· own explanation:', classify.filter((x) => x.ex).length, '· none:', classify.filter((x) => !x.cid && !x.ex).map((x) => head(x.a)));
 const noTr = classify.filter((x) => !x.tr); if (noTr.length) console.warn('classify without a translation:', noTr.map((x) => plainGreek(x.g)));
 
 // ── Passages: parsing, translation, verb aspect ──
@@ -100,9 +132,10 @@ const diagram = M.diagrams.map((d) => ({ g: d.greek, a: d.lines.map(([n, w, why]
 const defs = QUIZ.filter((c) => RECENT(c.src) && !c.g && !/Extra/.test(c.sec) && /^What is|^What's|^What does|^Define|^Why/.test(c.p)).map((c) => ({ p: c.p, a: c.a, note: c.note, from: c.src }));
 const ec = QUIZ.filter((c) => /Extra/.test(c.sec)).map((c) => ({ p: c.p, g: c.g, a: c.a, note: c.note, recent: RECENT(c.src), from: c.src }));
 
-const BANK = { vocab, cats, classify, parse, translate, further, diagram, defs, ec };
+const ptcExpl = PTC_EXPL;
+const BANK = { vocab, cats, classify, concepts, ptcExpl, parse, translate, further, diagram, defs, ec };
 fs.writeFileSync('bank.js', '// Built by tools/build.mjs — edit the sources, not this.\nwindow.BANK = ' + JSON.stringify(BANK) + ';\n');
-console.log(Object.entries(BANK).map(([k, v]) => `${k} ${v.length} (${v.filter((x) => x.recent).length} recent)`).join(' · '));
+console.log(Object.entries(BANK).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `${k} ${v.length} (${v.filter((x) => x.recent).length} recent)`).join(' · '));
 
 // ── Hooks ──
 const map = {};

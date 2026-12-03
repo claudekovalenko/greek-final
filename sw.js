@@ -1,7 +1,7 @@
 // Offline copy. Stale-while-revalidate: opens instantly from the cache and
 // refreshes it in the background, so the next open is current.
 // Bump CACHE (and BUILD in index.html) on every change.
-const CACHE = 'greek-final-v4';
+const CACHE = 'greek-final-v5';
 const SHELL = [
   './', './index.html', './sample-final.html', './manifest.webmanifest',
   './early.js', './recent.js', './midterm.js', './bank.js', './hooks.js', './sound.js',

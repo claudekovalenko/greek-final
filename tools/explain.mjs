@@ -1,0 +1,21 @@
+// Ch. 10 participles are not in the concepts app yet, so their explanations live here.
+export const PTC_EXPL = {
+  'adverbial': { name: 'Adverbial participle', eli5: 'The participle tells you something about the main verb — when, how, by what, why, if, although, in order to, or with what result.', spotIt: 'No article, and it sits beside a main verb. Ask: when? how? why? if? although? in order to? — the question that fits is the type.' },
+  'temporal': { name: 'Adverbial — temporal', eli5: 'It tells WHEN the main verb happens: “after / while / when …”.', spotIt: 'Aorist participle → usually “after”; present participle → usually “while”.' },
+  'manner': { name: 'Adverbial — manner', eli5: 'It tells HOW the main verb is done — the mood or attitude: “they went rejoicing.”', spotIt: 'Ask “how did they …?” and the answer is an emotion or attitude.' },
+  'means': { name: 'Adverbial — means', eli5: 'It tells BY WHAT the main verb gets done: “by worrying”, “by taking”.', spotIt: 'Put “by” in front of it. If the sentence works, it is means.' },
+  'cause': { name: 'Adverbial — cause', eli5: 'It gives the REASON for the main verb: “because he was righteous.”', spotIt: 'Put “because” in front of it. If that is the point, it is cause.' },
+  'condition': { name: 'Adverbial — condition', eli5: 'The main verb happens only IF the participle is true: “we will reap if we do not give up.”', spotIt: 'Put “if” in front of it. Often has μή and a future main verb.' },
+  'concession': { name: 'Adverbial — concession', eli5: 'The main verb happens in spite of it: “ALTHOUGH they knew God …”.', spotIt: 'Put “although” in front of it. The main verb is the surprise.' },
+  'purpose': { name: 'Adverbial — purpose', eli5: 'It tells what the main verb is aiming at: “stood up TO TEST him.”', spotIt: 'Often a present (or future) participle AFTER the main verb. Try “in order to”.' },
+  'result': { name: 'Adverbial — result', eli5: 'It tells what came OUT of the main verb: “so making peace.”', spotIt: 'Try “so / with the result that”. Usually after the main verb.' },
+  'attendant': { name: 'Attendant circumstance', eli5: 'It takes on the mood of the main verb and is translated as a second main verb joined by “and”: “GO and make disciples.”', spotIt: 'Aorist participle BEFORE an aorist main verb (often an imperative), both about the same subject.' },
+  'periphrastic': { name: 'Periphrastic participle', eli5: 'A form of εἰμί plus a participle work together as ONE verb: ἦν διδάσκων = “he was teaching.”', spotIt: 'Look for εἰμί (ἦν, ἐστίν, ἦσαν …) next to an anarthrous participle.' },
+  'redundant': { name: 'Redundant (pleonastic) participle', eli5: 'The participle repeats what the main verb already says: “answering, he said” = “he answered.”', spotIt: 'ἀποκριθείς with εἶπεν, or a verb of saying with another verb of saying.' },
+  'genitive absolute': { name: 'Genitive absolute', eli5: 'A participle and a noun, both genitive, form a little clause that is not tied to the main sentence: “when Herod had died …”.', spotIt: 'Genitive noun + genitive participle, usually at the start, with a different subject from the main verb.' },
+  'imperatival': { name: 'Imperatival participle', eli5: 'A participle used as a command: “Abhor what is evil.”', spotIt: 'No main verb to hang it on, and the context is a list of instructions (Rom 12, 1 Pet).' },
+  'indirect discourse': { name: 'Indirect discourse participle', eli5: 'After a verb of saying, knowing or perceiving, the participle gives the content: “confesses THAT Jesus has come.”', spotIt: 'Verb of saying / knowing / seeing + an accusative noun + a participle. Try “that”.' },
+  'complementary': { name: 'Complementary participle', eli5: 'It completes a verb that needs more: “finished instructing”, “did not cease teaching.”', spotIt: 'After τελέω, παύομαι, ἐπιμένω — verbs of finishing, stopping, continuing.' },
+  'attributive': { name: 'Attributive participle', eli5: 'It describes a noun like an adjective: “the LIVING water.”', spotIt: 'It agrees with a noun and usually has the article: τὸ ὕδωρ τὸ ζῶν.' },
+  'substantival': { name: 'Substantival participle', eli5: 'It works as a noun: “the one who believes.”', spotIt: 'Article + participle with no noun for it to describe.' },
+};

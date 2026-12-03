@@ -99,6 +99,7 @@ body.key .preonly { display: none; }
 </div>
 <div class="paper" id="paper"></div>
 <div id="walk"></div>
+<script src="bank.js"></script>
 <script>
 // ── The exam ───────────────────────────────────────────────────────────
 // Every item: id, part, type, pts, key (the answer), rub (groups of accepted
@@ -128,6 +129,7 @@ const add = (part, x) => ITEMS.push({ part, pts: 1, type: "text", ...x });
 [["παράπτωμα, τό", "2"], ["κατακρίνω", "4"], ["καταλύω", "5"], ["κατέχω", "1"], ["κατεργάζομαι", "3"]]
   .forEach(([g, n], i) => add(1, { id: `1.2.${i + 1}`, type: "match", g, key: n }));
 const TR4 = ["God loves a cheerful giver.", "He often falls into the fire.", "And he comes to the disciples.", "After three days I will rise.", "He stood and began to walk.", "I was persecuting the church of God and trying to destroy it.", "You shall be holy, because I am holy.", "For your sake he became poor, though he was rich.", "For I have learned to be content in whatever circumstances I am.", "Look, the Lord has come with his holy myriads.", "I have fought the good fight.", "Your sins are forgiven you.", "Go therefore and make disciples of all the nations.", "For he was teaching them.", "The one who believes in him is not condemned.", "Joseph, because he was righteous and did not want to disgrace her …", "A certain lawyer stood up to test him.", "His name was John (lit. “a name to him: John”).", "a baptism of repentance", "for forty days"];
+const CID4 = ["pres-gnomic", "pres-iterative", "pres-historical", "pres-futuristic", "impf-inceptive", "impf-tendential", "fut-imperatival", "aor-inceptive", "aor-culminative", "aor-futuristic", "perf-consummative", "perf-intensive", "p:attendant", "p:periphrastic", "p:substantival", "p:cause", "p:purpose", "dative-possession", "genitive-description", "accusative-measure"], CID7 = ["p:genitive absolute", "pres-historical", "impv-specific", "impv-determination", "perf-intensive", "aor-constative"];
 const MATCH_OPTS = ["1. I hold back, hold fast", "2. Transgression, trespass", "3. I accomplish, achieve", "4. I condemn", "5. I throw down, destroy"];
 [["ὑψόω means I exalt, lift up", "TRUE", ""], ["παλαιός means new", "FALSE", "παλαιός = old, former. New is καινός or νέος."],
  ["πάσχω means I rejoice", "FALSE", "πάσχω = I suffer (think passion). Rejoice is χαίρω."], ["θησαυρός means treasure", "TRUE", ""],
@@ -192,7 +194,7 @@ add(3, { id: "3.5", pts: 5, g: "πιστεύουσιν (in 3.1)", q: "Parse.", k
  ["ὄνομα *αὐτῷ* Ἰωάννης (review)", "Dative of possession — his name. (John 1:6)", [["possession", "possessive"]], "“A name to him” = he has the name → possession."],
  ["βάπτισμα *μετανοίας* (review)", "Genitive of description — a repentance baptism. (Mark 1:4)", [["description", "descriptive", "quality"]], "The genitive tells what KIND of baptism → description."],
  ["*τεσσεράκοντα ἡμέρας* (review)", "Accusative of measure (extent of time) — for forty days. (Mark 1:13)", [["measure", "extent"]], "An accusative giving HOW LONG → measure / extent of time."]]
-  .forEach(([g, key, rub, clue], i) => add(4, { id: `4.${i + 1}`, g: u(g), q: "Classify the underlined word.", key, rub, clue, tr: TR4[i] }));
+  .forEach(([g, key, rub, clue], i) => add(4, { id: `4.${i + 1}`, g: u(g), q: "Classify the underlined word.", key, rub, clue, tr: TR4[i], cid: CID4[i] }));
 
 add(5, { id: "5", pts: 10, g: "ἐγένετο Ἰωάννης [ὁ] βαπτίζων ἐν τῇ ἐρήμῳ καὶ κηρύσσων βάπτισμα μετανοίας εἰς ἄφεσιν ἁμαρτιῶν", q: "Sentence diagram the following.", diag: true,
   key: "Ἰωάννης | ἐγένετο            subject | verb\n   [ὁ] βαπτίζων               participle → Ἰωάννης\n      ἐν τῇ ἐρήμῳ             where → βαπτίζων\n   καὶ                        joins the two participles\n   κηρύσσων                   participle → Ἰωάννης\n      βάπτισμα                direct object\n         μετανοίας            genitive (description)\n         εἰς ἄφεσιν           purpose\n            ἁμαρτιῶν          genitive (objective)",
@@ -213,7 +215,7 @@ const MATT = "*Τελευτήσαντος* δὲ τοῦ Ἡρῴδου ἰδο�
  ["πορεύου", "Present imperative · imperfective · lexical determination (verbs of motion come in the present)", [["present"], ["imperfective"], ["motion", "lexical", "general"]], "Why present and not aorist? Verbs of motion are almost always present imperatives → lexical determination."],
  ["τεθνήκασιν", "Perfect · stative · intensive perfect (they are dead now)", [["perfect"], ["stative"], ["intensive", "state", "result*"]], "The point is the present state — they are dead, so it's safe to go back → intensive."],
  ["εἰσῆλθεν", "Aorist · perfective · constative (the entering told as a whole)", [["aorist"], ["perfective"], ["constative", "whole", "complete*", "simple"]], "Plain narrative aorist, the event as a whole → constative."]]
-  .forEach(([w, key, rub, clue], i) => add(7, { id: `7.${i + 1}`, pts: 3, w, g: u(MATT.replace(/\*/g, "").replace(w, `*${w}*`)), q: `${w}: tense · aspect · category`, key, rub, clue }));
+  .forEach(([w, key, rub, clue], i) => add(7, { id: `7.${i + 1}`, pts: 3, w, cid: CID7[i], g: u(MATT.replace(/\*/g, "").replace(w, `*${w}*`)), q: `${w}: tense · aspect · category`, key, rub, clue }));
 
 add(8, { id: "E.1", pts: 2, q: "Describe the difference between telic and atelic verbs.", key: "Telic: built-in end point (performance, punctual) — prefer the aorist.\nAtelic: no built-in end point (stative, activity) — prefer the present/imperfect.",
   rub: [["telic"], ["atelic"], ["end", "ends", "endpoint", "bound*", "limit*", "termin*", "goal", "finish*"]], clue: "τέλος = end. Telic verbs have one built in." });
@@ -361,6 +363,15 @@ function buildSteps() {
 function openWalk() { buildSteps(); at = 0; $("walk").classList.add("on"); document.body.style.overflow = "hidden"; walk(); }
 function closeWalk() { $("walk").classList.remove("on"); document.body.style.overflow = ""; showGrades(); }
 function weakest() { const t = totals(); return Object.entries(t.by).filter(([p]) => p !== "8").sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0]; }
+const CONCEPTS_URL = "https://claudekovalenko.github.io/going-deeper-greek-concepts/";
+function explainIt(it) {
+  if (!it.cid || !window.BANK) return "";
+  const p = it.cid.startsWith("p:"), e = p ? BANK.ptcExpl[it.cid.slice(2)] : BANK.concepts[it.cid];
+  if (!e) return "";
+  return `<div class="wbox how"><b class="l">What “${esc(e.name)}” means</b>${esc(e.eli5)}${e.spotIt ? `<div style="margin-top:6px"><b>How to spot it:</b> ${esc(e.spotIt)}</div>` : ""}
+    ${p ? `<div style="font-size:13px;color:var(--mute);margin-top:6px">Ch. 10 participles aren't in the Concepts app yet.</div>`
+      : `<a style="display:block;margin-top:8px;font-weight:700;color:var(--accent);text-decoration:none" href="${CONCEPTS_URL}?from=${encodeURIComponent(location.href.split("#")[0])}#/card/${it.cid}" target="_blank" rel="noopener">Open “${esc(e.name)}” in the Concepts app →</a>`}</div>`;
+}
 function walk() {
   const s = steps[at], W = $("walk");
   const top = `<div class="wtop"><button id="wClose">✕ Close</button><span class="grow">${at + 1} / ${steps.length}</span>
@@ -389,6 +400,7 @@ function walk() {
       <div class="wbox mine"><b class="l">Your answer</b>${mine ? esc(mine) : "<i>(blank)</i>"}${chips}</div>
       <div class="wbox ${it.diag ? "diag" : ""}"><b class="l">Answer</b>${esc(it.key)}</div>
       ${it.tr ? `<div class="wbox"><b class="l">Translation</b>${esc(it.tr)}</div>` : ""}
+      ${explainIt(it)}
       ${it.note ? `<div class="wbox how"><b class="l">Why</b>${esc(it.note)}</div>` : ""}
       ${it.clue ? `<div class="wbox how"><b class="l">How to spot it</b>${esc(it.clue)}</div>` : ""}
       ${r.found ? `<div class="ovr"><button data-o="zero" class="${r.over === "zero" ? "on" : ""}">Mark wrong</button><button data-o="" class="${!r.over ? "on" : ""}">Auto</button><button data-o="full" class="${r.over === "full" ? "on" : ""}">Mark right</button></div>` : ""}</div>`;

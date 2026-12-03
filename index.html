@@ -80,6 +80,7 @@ textarea { width: 100%; min-height: 56px; border: 1px solid var(--line); border-
 .chipz .y { border-color: var(--ok); color: var(--ok); } .chipz .n { border-color: var(--bad); color: var(--bad); }
 .grade .btn.suggest { outline: 3px solid var(--ink); outline-offset: 2px; }
 .note { color: var(--mute); font-size: 14px; margin-top: 8px; }
+.clink { display: block; margin-top: 8px; font-weight: 700; color: var(--accent); text-decoration: none; }
 .bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
 .done { text-align: center; }
@@ -322,6 +323,16 @@ function check(c, typed) {
 }
 const plainG = (g) => String(g || "").replace(/<\/?u>|\*/g, "").replace(/\s*\([^()]*\d[^()]*\)\s*$/, "").trim();
 const TRMAP = {}; for (const x of BANK.classify) if (x.tr) { TRMAP[plainG(x.g)] = x.tr; TRMAP[x.g] = x.tr; }
+const EXMAP = {}; for (const x of BANK.classify) if (x.cid || x.ex) { EXMAP[plainG(x.g)] = x; EXMAP[x.g] = x; }
+const CONCEPTS_URL = "https://claudekovalenko.github.io/going-deeper-greek-concepts/";
+function explain(c) {
+  const src = c.cid || c.ex ? c : c.g && (EXMAP[c.g] || EXMAP[plainG(c.g)]);
+  if (!src) return "";
+  const e = src.cid ? BANK.concepts[src.cid] : src.ex; if (!e) return "";
+  const link = src.cid ? `<a class="clink" href="${CONCEPTS_URL}?from=${encodeURIComponent(location.href.split("#")[0])}#/card/${src.cid}" target="_blank" rel="noopener">Open “${esc(e.name)}” in the Concepts app →</a>`
+    : `<div class="note">Ch. 10 participles aren't in the Concepts app yet.</div>`;
+  return `<div class="hook expl"><b>What “${esc(e.name)}” means</b>${esc(e.eli5)}${e.spotIt ? `<div style="margin-top:6px"><b>How to spot it</b>${esc(e.spotIt)}</div>` : ""}${link}</div>`;
+}
 const trOf = (c) => c.tr || (c.g && (TRMAP[c.g] || TRMAP[plainG(c.g)])) || "";
 function hintFor(c) {
   const k = kind(c), a = c.a || "";
@@ -375,6 +386,7 @@ function render() {
       ${ck.groups.length > 1 && !ck.rough ? `<div class="chipz">${ck.groups.map((g, i) => `<span class="${ck.found[i] ? "y" : "n"}">${ck.found[i] ? "✓" : "✗"} ${esc(g[0])}</span>`).join("")}</div>` : ""}</div>`;
     else if (!c.opts && !c.match && pos < deck.length) html += `<div class="note">Tip: type an answer first — it gets checked, and recalling beats reading.</div>`;
     html += `<div class="ans"><b>Answer</b><div class="key">${esc(c.a)}</div>`;
+    html += explain(c);
     if (trOf(c) && kind(c) !== "translate") html += `<div class="hook" style="background:var(--soft)"><b>Translation</b>${esc(trOf(c))}</div>`;
     if (isQuiz(c) && c.mine !== undefined) {
       const mark = c.ok === true ? "✓" : c.ok === "part" ? "½" : "✗";
