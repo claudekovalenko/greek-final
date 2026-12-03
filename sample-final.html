@@ -29,20 +29,31 @@ td.g { width: 40%; }
   font: 14px/1.45 system-ui, -apple-system, sans-serif; white-space: pre-line; }
 td .k { margin-top: 4px; }
 body.key .k { display: block; }
-.q.open .k { display: block; }
-.q { cursor: pointer; }
-.space { height: 36px; }
-body.key .space { display: none; }
+.fill { display: block; width: 100%; margin-top: 6px; border: 0; border-bottom: 1.5px solid var(--line); background: transparent; color: var(--accent);
+  font: 16px/1.45 system-ui, -apple-system, sans-serif; padding: 4px 2px; border-radius: 0; resize: none; overflow: hidden; }
+textarea.fill { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: color-mix(in srgb, var(--paper) 92%, var(--accent)); }
+.fill:focus { outline: none; border-color: var(--accent); }
+select.fill { display: inline-block; width: auto; margin: 0 0 0 6px; border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; }
+.mono { font-family: ui-monospace, Menlo, monospace !important; font-size: 14px !important; }
+.circ { border: 2px solid transparent; background: none; color: var(--ink); font: inherit; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
+.circ.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.scroll { overflow-x: auto; }
+.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
+@media (max-width: 560px) { .opts { grid-template-columns: 1fr 1fr; } }
+body.key [data-ok="y"] { box-shadow: inset 4px 0 0 #1f9d55; }
+body.key [data-ok="n"] { box-shadow: inset 4px 0 0 #d64545; }
+body.key .fill { pointer-events: none; }
 .diag { font-family: ui-monospace, Menlo, monospace; font-size: 14px; white-space: pre; overflow-x: auto; }
 .tip { color: var(--mute); font: 13px system-ui, sans-serif; text-align: center; margin-top: -10px; }
-@media print { h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
+@media print { textarea.fill { border: 0; background: none; } h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
 </style>
 </head>
 <body>
 <div class="bar">
   <a href="./">← App</a>
-  <button id="keyBtn">Show answer key</button>
-  <button onclick="print()">Print / PDF</button>
+  <button id="keyBtn">Grade</button>
+  <button id="clearBtn">Clear</button>
+  <button onclick="print()">Print</button>
 </div>
 <div class="paper" id="paper"></div>
 <script>
@@ -134,23 +145,51 @@ const EXAM = [
   { q: "E.10 What is the difference between agency and means? (review, +2pts)", k: "Agency: a person does it. Means: an impersonal instrument is used." },
 ];
 const tdk = (k) => `<div class="k">${k}</div>`;
-const html = [`<h1>GREK 6003: Final Exam — Practice</h1><div class="sub">Sample exam in the midterm's format · Ch. 6–10 with review</div><p class="tip">Tap a question to see its answer, or show the whole key.</p>`];
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+let A = {}; try { A = JSON.parse(localStorage.getItem("sample-final:answers") || "{}"); } catch {}
+const saveA = () => { try { localStorage.setItem("sample-final:answers", JSON.stringify(A)); } catch {} };
+const auto = []; // [id, correct] for the questions that grade themselves
+let n = 0;
+const ta = (id, rows = 2, cls = "") => `<textarea class="fill ${cls}" data-id="${id}" rows="${rows}" placeholder="Your answer">${esc(A[id] || "")}</textarea>`;
+const circ = (id, val, label, extra = "") => `<button type="button" class="circ ${A[id] === val ? "on" : ""}" data-id="${id}" data-v="${esc(val)}" ${extra}>${label}</button>`;
+const html = [`<h1>GREK 6003: Final Exam — Practice</h1><div class="sub">Sample exam in the midterm's format · Ch. 6–10 with review</div><p class="tip">Type your answers and tap to circle. They save as you go. Tap “Grade” when you're done.</p>`];
 for (const x of EXAM) {
   if (x.h) html.push(`<h2>${x.h}</h2>`);
   else if (x.h3) {
     html.push(`<h3>${x.h3}</h3>`);
-    if (x.table2) { let r = ""; for (let i = 0; i < x.table2.length; i += 2) r += `<tr>${[x.table2[i], x.table2[i + 1]].map(([g, k]) => `<td class="q"><span class="g">${g}</span>${tdk(k)}</td>`).join("")}</tr>`; html.push(`<table>${r}</table>`); }
-    if (x.match) html.push(`<table>${x.match.map(([g, d, n]) => `<tr><td class="g q">${g}${tdk("→ " + n)}</td><td>${d}</td></tr>`).join("")}</table>`);
-    if (x.tf) html.push(`<table>${x.tf.map(([s, k]) => `<tr><td class="q"><b class="g" style="font-size:17px">${s}</b>${tdk(k)}</td><td style="text-align:center;width:38%">TRUE &nbsp;or&nbsp; FALSE</td></tr>`).join("")}</table>`);
-    if (x.mc) html.push(`<table>${x.mc.map(([g, o, k]) => `<tr><td class="q"><b class="g" style="font-size:17px">${g}</b>${tdk(k)}</td>${o.map((y) => `<td style="text-align:center">${y}</td>`).join("")}</tr>`).join("")}</table>`);
+    if (x.table2) { let r = ""; for (let i = 0; i < x.table2.length; i += 2) r += `<tr>${[x.table2[i], x.table2[i + 1]].map(([g, k]) => { const id = "v" + n++; return `<td><span class="g">${g}</span><input class="fill" data-id="${id}" value="${esc(A[id] || "")}" placeholder="meaning" autocomplete="off">${tdk(k)}</td>`; }).join("")}</tr>`; html.push(`<table>${r}</table>`); }
+    if (x.match) html.push(`<table>${x.match.map(([g, d, num]) => { const id = "m" + n++; auto.push([id, num]); return `<tr><td class="g" data-mark="${id}">${g} <select class="fill" data-id="${id}"><option value="">#</option>${[1, 2, 3, 4, 5].map((k) => `<option ${A[id] == k ? "selected" : ""}>${k}</option>`).join("")}</select>${tdk("→ " + num)}</td><td>${d}</td></tr>`; }).join("")}</table>`);
+    if (x.tf) html.push(`<table>${x.tf.map(([st, k]) => { const id = "t" + n++; auto.push([id, k.split(" ")[0]]); return `<tr><td data-mark="${id}"><b class="g" style="font-size:17px">${st}</b>${tdk(k)}</td><td style="text-align:center;width:38%;white-space:nowrap">${circ(id, "TRUE", "TRUE")} or ${circ(id, "FALSE", "FALSE")}</td></tr>`; }).join("")}</table>`);
+    if (x.mc) html.push(`<div class="scroll"><table>${x.mc.map(([g, o, k]) => { const id = "c" + n++; auto.push([id, k]); return `<tr><td data-mark="${id}"><b class="g" style="font-size:17px">${g}</b>${tdk(k)}</td><td><div class="opts">${o.map((y) => circ(id, y, y)).join("")}</div></td></tr>`; }).join("")}</table></div>`);
   } else if (x.p) html.push(`<p>${x.p}</p>`);
-  else html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}<div class="space" style="${x.tall ? "height:120px" : ""}"></div></div>`);
+  else { const id = "q" + n++; html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${ta(id, x.diag ? 9 : x.tall ? 6 : 2, x.diag ? "mono" : "")}${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}</div>`); }
 }
-html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div></div>`);
-document.getElementById("paper").innerHTML = html.join("");
-document.getElementById("paper").addEventListener("click", (e) => { const q = e.target.closest(".q"); if (q) q.classList.toggle("open"); });
+html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div>${ta("q-last", 1)}</div><div id="score"></div>`);
+const paper = document.getElementById("paper");
+paper.innerHTML = html.join("");
+const grow = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+paper.querySelectorAll("textarea").forEach(grow);
+paper.addEventListener("input", (e) => { const f = e.target.closest(".fill"); if (!f) return; A[f.dataset.id] = f.value; saveA(); if (f.tagName === "TEXTAREA") grow(f); });
+paper.addEventListener("click", (e) => {
+  const b = e.target.closest(".circ"); if (!b) return;
+  const id = b.dataset.id; A[id] = A[id] === b.dataset.v ? "" : b.dataset.v; saveA();
+  paper.querySelectorAll(`.circ[data-id="${id}"]`).forEach((c) => c.classList.toggle("on", A[id] === c.dataset.v));
+  if (document.body.classList.contains("key")) mark();
+});
+function mark() {
+  let r = 0;
+  for (const [id, want] of auto) {
+    const ok = String(A[id] || "") === String(want); if (ok) r++;
+    paper.querySelector(`[data-mark="${id}"]`).dataset.ok = ok ? "y" : "n";
+  }
+  document.getElementById("score").innerHTML = `<div class="k" style="display:block;font-size:16px">Auto-graded (matching, true/false, multiple choice): <b>${r} / ${auto.length}</b>.<br>For everything else, compare your answer with the key under it.</div>`;
+}
 const btn = document.getElementById("keyBtn");
-btn.onclick = () => { const on = document.body.classList.toggle("key"); btn.classList.toggle("on", on); btn.textContent = on ? "Hide answer key" : "Show answer key"; };
+btn.onclick = () => {
+  const on = document.body.classList.toggle("key"); btn.classList.toggle("on", on); btn.textContent = on ? "Hide key" : "Grade";
+  if (on) { mark(); window.scrollTo({ top: 0, behavior: "smooth" }); } else document.getElementById("score").innerHTML = "";
+};
+document.getElementById("clearBtn").onclick = () => { if (confirm("Clear all your answers?")) { A = {}; saveA(); location.reload(); } };
 </script>
 </body>
 </html>

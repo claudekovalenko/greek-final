@@ -13,7 +13,7 @@ Intermediate Greek final drill. Open `index.html`.
   8. Extra credit — 8
 
   About ¾ comes from ch. 6–10 (quizzes 7–10), ¼ from before the midterm. Missed items come back more often; scores per part are shown and kept.
-- **Sample final** (`sample-final.html`) — one fixed exam in the midterm format, with a show/hide answer key. Printable copies in `print/`.
+- **Sample final** (`sample-final.html`) — one fixed exam in the midterm format. Fill it in on the phone (answers save as you go); Grade shows the key and scores the matching, true/false and multiple choice. Printable copies in `print/`.
 - **Quizzes** — quizzes 1–10 and the midterm, word for word.
 - **Study all** — all of those shuffled; quizzes 7–10 three times as often.
 
