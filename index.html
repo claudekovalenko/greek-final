@@ -79,6 +79,12 @@ textarea { width: 100%; min-height: 56px; border: 1px solid var(--line); border-
 .sect { font-size: 13px; color: var(--mute); margin: 0 2px 6px; }
 .review { text-align: left; margin-top: 14px; font-size: 14px; }
 .review div { padding: 6px 0; border-top: 1px solid var(--line); }
+select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; }
+.mrow { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; align-items: center; margin: 6px 0; }
+.mrow .greek { font-size: 19px; margin: 0; }
+.mrow.right select { border-color: var(--ok); } .mrow.wrong select { border-color: var(--bad); }
+.breakdown { text-align: left; font-size: 14px; margin: 12px 0; }
+.breakdown div { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -105,35 +111,25 @@ textarea { width: 100%; min-height: 56px; border: 1px solid var(--line); border-
 </div>
 <script src="early.js"></script>
 <script src="recent.js"></script>
-<script src="extra.js"></script>
+<script src="midterm.js"></script>
+<script src="bank.js"></script>
 <script src="hooks.js"></script>
 <script src="sound.js"></script>
 <script>
-const CARDS = [...EARLY, ...RECENT, ...EXTRA];
-const QUIZZES = ["Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","Q9","Q10"];
-const QNAME = { Q1:"ch.1 vocab", Q2:"Nom/Voc/Acc", Q3:"Genitive", Q4:"Dative", Q5:"Article/Adj", Q6:"Ch. 12",
+const CARDS = [...EARLY, ...RECENT, ...MID];
+const QUIZZES = ["Q1","Q2","Q3","Q4","Q5","Q6","Mid","Q7","Q8","Q9","Q10"];
+const QNAME = { Q1:"ch.1 vocab", Q2:"Nom/Voc/Acc", Q3:"Genitive", Q4:"Dative", Q5:"Article/Adj", Q6:"Ch. 12", Mid:"Midterm",
   Q7:"Aspect", Q8:"Pres/Impf/Fut", Q9:"Aor/Perf/Plpf", Q10:"Participles" };
 const RECENT_Q = ["Q7","Q8","Q9","Q10"];
-const isQuiz = (c) => /^Q\d+$/.test(c.src);
+const isQuiz = (c) => /^Q\d+$|^Mid$/.test(c.src);
 const isRecent = (c) => RECENT_Q.includes(c.src);
-const label = (c) => isQuiz(c) ? `Quiz ${c.src.slice(1)}` : c.src === "Passage" ? "Midterm passage" : c.src === "Translate" ? "Midterm translation" : c.src;
-// Practice final: how many of each kind. Newest quizzes carry the exam.
-const EXAM = [
-  ["Recent quizzes (7–10)", (c) => isRecent(c), 22],
-  ["Ch. 7–10 vocab", (c) => c.src === "Vocab", 6],
-  ["Ch. 7–9 concepts", (c) => c.src === "Concepts", 4],
-  ["Older quizzes (1–6)", (c) => isQuiz(c) && !isRecent(c), 5],
-  ["Midterm passages", (c) => c.src === "Passage" || c.src === "Translate", 3],
-];
-// Exam order: vocab, then questions, then classify, then translation.
-const SECTION = (c) => c.opts || c.sec === "Vocab" || c.src === "Vocab" ? 0
-  : /Classify|Aspect/.test(c.sec) || c.src === "Passage" || /2\.4[a-f]/.test(c.n) ? 2
-  : /Translat/.test(c.sec) || c.src === "Translate" ? 3 : /Extra/.test(c.sec) ? 4 : 1;
-const SECT_NAME = ["Vocab", "Questions", "Classify & aspect", "Translation", "Extra credit"];
+const label = (c) => c.part ? `Part ${c.part}` : c.src === "Mid" ? "Midterm" : isQuiz(c) ? `Quiz ${c.src.slice(1)}` : c.src === "Passage" ? "Midterm passage" : c.src === "Translate" ? "Midterm translation" : c.src;
+const PARTS = { 1: "Vocabulary (25 pts)", 2: "Categories (35 pts)", 3: "Translation & Parsing (32 pts)", 4: "Classification (20 pts)",
+  5: "Sentence Diagram", 6: "Chapter 7–10 Items (9 pts)", 7: "Further Classification (18 pts)", 8: "Extra Credit" };
 const HINT = {
-  final: "A fresh 40-question practice final each time: mostly quizzes 7–10, plus ch. 7–10 vocab and concepts, with some quizzes 1–6 and midterm passages.",
-  quiz: "Every quiz word for word. Pick which ones.",
-  all: "Everything, shuffled. Quizzes 7–10 come up three times as often.",
+  final: "Laid out like the midterm, ~70 questions, new every time. About ¾ from ch. 6–10 (quizzes 7–10), ¼ from before the midterm.",
+  quiz: "Every quiz and the midterm, word for word. Pick which ones.",
+  all: "Every quiz and midterm question, shuffled. Quizzes 7–10 come up three times as often.",
 };
 const store = {
   get(k, d) { try { const v = localStorage.getItem("gfp:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -142,24 +138,58 @@ const store = {
 let S = store.get("settings", { mode: "final", quiz: [...RECENT_Q], wrongHere: false, inOrder: false });
 S.sfx ??= true; S.music ??= false;
 let misses = store.get("misses", {});
-let history = store.get("history", []); // past practice-final scores
+let missCards = store.get("missCards", {}); // generated exam cards, kept so they can be drilled
+let history = store.get("history", []);
 let deck = [], pos = 0, right = 0, shown = false, streak = 0, picked = null, log = [];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const key = (x) => (x.g || "") + "|" + (x.p || "") + "|" + (x.a || "").slice(0, 40);
+// Draw n from pool: missed ones first, then the rest at random.
+function draw(pool, n, used) {
+  const free = shuffle(pool.filter((x) => !used.has(key(x))));
+  free.sort((a, b) => (misses["x|" + key(b)] ? 1 : 0) - (misses["x|" + key(a)] ? 1 : 0));
+  const out = free.slice(0, n); out.forEach((x) => used.add(key(x))); return out;
+}
+const split = (pool, n, recentShare) => {
+  const used = new Set(), r = Math.round(n * recentShare);
+  const a = draw(pool.filter((x) => x.recent), r, used);
+  return shuffle([...a, ...draw(pool.filter((x) => !x.recent), n - a.length, used)]);
+};
+const isVerb = (a) => /^I /.test(a);
+function others(v, n) {
+  return shuffle(BANK.vocab.filter((w) => w.g !== v.g && isVerb(w.a) === isVerb(v.a) && w.a.split(",")[0] !== v.a.split(",")[0]))
+    .slice(0, n).map((w) => w.a.split(",").slice(0, 2).join(","));
+}
+const short = (a) => a.split(",").slice(0, 2).join(",");
 function exam() {
-  const used = new Set(), out = [];
-  for (const [, test, n] of EXAM) {
-    // cards missed before are twice as likely to be drawn
-    const pool = shuffle(CARDS.filter((c) => test(c) && !used.has(c.id)))
-      .sort((a, b) => (misses[b.id] ? 1 : 0) - (misses[a.id] ? 1 : 0) + (Math.random() - 0.5));
-    for (const c of pool.slice(0, n)) { used.add(c.id); out.push(c); }
-  }
-  return out.map((c) => [SECTION(c), Math.random(), c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+  const B = BANK, out = [];
+  const add = (part, n, x) => out.push({ src: "Final", part, sec: PARTS[part].replace(/ \(.*/, ""), n, ...x, id: "x|" + key(x) });
+  const V = split(B.vocab, 25, 0.72);
+  V.slice(0, 10).forEach((v, i) => add(1, `1.1.${i + 1}`, { p: "Write the meaning.", g: v.g, a: v.a, recent: v.recent }));
+  const m = V.slice(10, 15);
+  add(1, "1.2", { p: "Match each word to its meaning.", match: m.map((v) => [v.g, short(v.a)]), g: "", a: m.map((v) => `${v.g} → ${short(v.a)}`).join("\n"), recent: true });
+  V.slice(15, 20).forEach((v, i) => {
+    const t = Math.random() < 0.5, claim = t ? short(v.a) : others(v, 1)[0];
+    add(1, `1.3.${i + 1}`, { p: `True or false: ${v.g} means “${claim}”.`, g: v.g, opts: ["TRUE", "FALSE"], a: t ? "TRUE" : "FALSE", note: t ? "" : `${v.g} = ${v.a}`, recent: v.recent });
+  });
+  V.slice(20, 25).forEach((v, i) => add(1, `1.4.${i + 1}`, { p: "Circle the correct answer.", g: v.g, opts: shuffle([short(v.a), ...others(v, 3)]), a: short(v.a), recent: v.recent }));
+  split(B.cats, 7, 0.72).forEach((x, i) => add(2, `2.${i + 1}`, x));
+  const tr = [...draw(B.translate.filter((x) => x.recent), 1, new Set()), ...draw(B.translate.filter((x) => !x.recent), 2, new Set())];
+  tr.forEach((x, i) => add(3, `3.${i + 1}`, { p: "Translate.", ...x }));
+  // parsing: lean on what's new — participles, aorists, perfects
+  draw(B.parse.filter((x) => x.ptc || /aor|perf/.test(x.tense)), 2, new Set())
+    .forEach((x, i) => add(3, `3.${i + 4}`, { p: `Parse ${x.g}.`, g: x.ctx, a: x.a, recent: true }));
+  split(B.classify, 20, 0.75).forEach((x, i) => add(4, `4.${i + 1}`, { p: x.p || "Classify the underlined word.", ...x }));
+  draw(B.diagram, 1, new Set()).forEach((x) => add(5, "5", { p: `Sentence diagram ${x.ref}.`, ...x }));
+  draw(B.defs, 3, new Set()).forEach((x, i) => add(6, `6.${i + 1}`, { ...x, recent: true }));
+  draw(B.further, 6, new Set()).forEach((x, i) => add(7, `7.${i + 1}`, { p: "Name the tense and aspect of the underlined verb. Finite or non-finite?", ...x, recent: true }));
+  split(B.ec, 8, 0.5).forEach((x, i) => add(8, `EC.${i + 1}`, { p: x.p || "Classify.", ...x }));
+  return out;
 }
 function build() {
   let cards;
-  if (S.mode === "final") cards = S.wrongHere ? shuffle(CARDS.filter((c) => misses[c.id])) : exam();
+  if (S.mode === "final") cards = S.wrongHere ? shuffle(Object.values(missCards).filter((c) => misses[c.id])) : exam();
   else {
     cards = S.mode === "quiz" ? CARDS.filter((c) => S.quiz.includes(c.src)) : CARDS.flatMap((c) => isRecent(c) ? [c, c, c] : [c]);
     if (S.wrongHere) cards = [...new Set(cards)].filter((c) => misses[c.id]);
@@ -179,23 +209,30 @@ function chips() {
   $("mode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === S.mode));
   $("modeHint").textContent = HINT[S.mode];
   $("srcChips").innerHTML = S.mode !== "quiz" ? "" : QUIZZES.map((k) =>
-    `<button class="chip ${S.quiz.includes(k) ? "on" : ""}" data-src="${k}">${k} · ${QNAME[k]}</button>`).join("");
+    `<button class="chip ${S.quiz.includes(k) ? "on" : ""}" data-src="${k}">${k === "Mid" ? "Midterm" : k + " · " + QNAME[k]}</button>`).join("");
   const opts = [["wrongHere", "Only ones I've missed"]];
-  if (S.mode === "quiz") opts.push(["inOrder", "In quiz order"]);
+  if (S.mode === "quiz") opts.push(["inOrder", "In order"]);
   $("optChips").innerHTML = opts.map(([k, l]) => `<button class="chip ${S[k] ? "on" : ""}" data-opt="${k}">${l}</button>`).join("")
     + (S.mode === "final" && history.length ? `<span class="hint" style="margin:6px 4px">Past finals: ${history.slice(-5).map((h) => h + "%").join(" · ")}</span>` : "");
 }
 function finish(st, total) {
   const pct = Math.round((right / total) * 100);
+  const exam = S.mode === "final" && !S.wrongHere;
   if (!window._finished) {
     window._finished = true; Sound.play("finish", pct);
-    if (S.mode === "final" && !S.wrongHere) { history.push(pct); store.set("history", history); chips(); }
+    if (exam) { history.push(pct); store.set("history", history); chips(); }
+  }
+  let parts = "";
+  if (exam) {
+    const by = {};
+    for (const x of log) { const b = (by[x.c.part] ??= [0, 0]); b[1]++; if (x.ok) b[0]++; }
+    parts = `<div class="breakdown">${Object.entries(by).map(([p, [r, t]]) => `<div><span>${p}. ${PARTS[p].replace(/ \(.*/, "")}</span><b>${r}/${t}</b></div>`).join("")}</div>`;
   }
   const missed = log.filter((x) => !x.ok);
-  const owed = Object.keys(misses).length;
-  st.innerHTML = `<div class="card done"><div class="big">${pct}%</div><p>${right} of ${total} right.</p>
-    ${missed.length ? `<div class="review"><b>Missed this time</b>${missed.map((x) => `<div><span class="tag">${esc(label(x.c))}${x.c.n != null ? " #" + x.c.n : ""}</span><br>${x.c.g ? `<span class="greek" style="font-size:17px">${x.c.g}</span><br>` : esc(x.c.p) + "<br>"}<b style="display:inline;text-transform:none;letter-spacing:0">→</b> ${esc(x.c.a).replace(/\n/g, "<br>")}</div>`).join("")}</div>` : ""}
-    ${owed ? `<button class="btn primary" id="drillMisses">Drill the ${owed} I keep missing</button>` : ""}
+  const owed = Object.values(missCards).filter((c) => misses[c.id]).length;
+  st.innerHTML = `<div class="card done"><div class="big">${pct}%</div><p>${right} of ${total} right.</p>${parts}
+    ${missed.length ? `<div class="review"><b>Missed this time</b>${missed.map((x) => `<div><span class="tag">${esc(label(x.c))}${x.c.n != null ? " #" + x.c.n : ""}</span><br>${x.c.g ? `<span class="greek" style="font-size:17px">${x.c.g}</span><br>` : esc(x.c.p) + "<br>"}→ ${esc(x.c.a).replace(/\n/g, "<br>")}</div>`).join("")}</div>` : ""}
+    ${S.mode === "final" && owed ? `<button class="btn primary" id="drillMisses">Drill the ${owed} I keep missing</button>` : ""}
     <button class="btn primary" id="again">${S.mode === "final" ? "New practice final" : "Go again"}</button></div>`;
   $("again").onclick = () => { S.wrongHere = false; save(); build(); };
   if ($("drillMisses")) $("drillMisses").onclick = () => { S.wrongHere = true; save(); build(); };
@@ -209,16 +246,20 @@ function render() {
   if (!total) { st.innerHTML = `<div class="card done"><p>No cards match. Turn a filter off.</p></div>`; return; }
   if (pos >= total) return finish(st, total);
   const c = deck[pos];
-  const tag = `${label(c)} · ${c.sec}${isQuiz(c) && c.n != null ? " #" + c.n : ""}`;
-  const sect = S.mode === "final" && !S.wrongHere && (pos === 0 || SECTION(deck[pos - 1]) !== SECTION(c)) ? `<div class="sect">Part ${SECTION(c) + 1} · ${SECT_NAME[SECTION(c)]}</div>` : "";
+  const tag = c.part ? `${c.n}${c.from ? " · from " + label({ src: c.from }) : ""}` : `${label(c)} · ${c.sec}${c.n != null ? " #" + c.n : ""}`;
+  const sect = c.part && (pos === 0 || deck[pos - 1].part !== c.part) ? `<div class="sect">${c.part === 8 ? "" : c.part + ". "}${PARTS[c.part]}</div>` : "";
   let html = `${sect}<div class="card"><div class="tag">${esc(tag)}</div>
     <div class="prompt">${esc(c.p).replace(/\n/g, "<br>")}</div>
-    ${c.g ? `<div class="greek">${c.g}</div>` : ""}`;
-  if (c.opts) {
+    ${c.g && !c.match ? `<div class="greek">${c.g}</div>` : ""}`;
+  if (c.match) {
+    if (!c._opts) c._opts = shuffle(c.match.map((m) => m[1]));
+    html += c.match.map(([g, a], i) => `<div class="mrow ${shown ? (window._pick?.[i] === a ? "right" : "wrong") : ""}"><div class="greek">${g}</div>
+      <select data-i="${i}" ${shown ? "disabled" : ""}><option value="">—</option>${c._opts.map((o, k) => `<option ${window._pick?.[i] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`).join("");
+  } else if (c.opts) {
     html += `<div class="opts">${c.opts.map((o) => `<button class="opt ${picked == null ? "" : o === c.a ? "right" : o === picked ? "wrong" : ""}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else html += `<textarea id="try" placeholder="Your answer (optional)"></textarea>`;
   if (!shown) {
-    if (!c.opts) html += `<button class="btn primary" id="reveal">Show answer</button>`;
+    if (!c.opts) html += `<button class="btn primary" id="reveal">${c.match ? "Check" : "Show answer"}</button>`;
     html += `</div>`;
   } else {
     html += `<div class="ans"><b>Answer</b><div class="key">${esc(c.a)}</div>`;
@@ -226,34 +267,44 @@ function render() {
       const mark = c.ok === true ? "✓" : c.ok === "part" ? "½" : "✗";
       html += `<div class="mine ${c.ok}"><b>On the quiz you wrote ${mark}</b>${c.mine ? esc(c.mine) : "<i>(left blank)</i>"}</div>`;
     }
-    const hook = window.HOOKS && HOOKS[c.g];
+    const plain = (c.g || "").replace(/<[^>]+>/g, "");
+    const hook = window.HOOKS && (HOOKS[c.g] || HOOKS[plain]);
     if (hook) html += `<div class="hook"><b>Memory hook</b>${esc(hook.icon)} ${esc(hook.mn)}</div>`;
     if (c.note) html += `<div class="note">${esc(c.note)}</div>`;
     html += `</div>`;
-    html += c.opts ? `<button class="btn primary" id="next">Next</button></div>`
+    const auto = c.opts || c.match;
+    html += auto ? `<button class="btn primary" id="next">Next</button></div>`
       : `<div class="grade"><button class="btn miss" id="miss">Missed it</button><button class="btn got" id="got">Got it</button></div></div>`;
   }
   st.innerHTML = html;
   const t = $("try");
   if (t) { t.value = window._draft || ""; t.oninput = () => (window._draft = t.value); }
+  if (c.match && !shown) { window._pick ??= []; st.querySelectorAll("select").forEach((s) => (s.onchange = () => (window._pick[+s.dataset.i] = s.value))); }
   if (c.opts && picked == null) st.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { picked = b.dataset.o; shown = true; Sound.play(picked === c.a ? "got" : "miss", 0); render(); }));
   if (!shown) { if (!c.opts) $("reveal").onclick = reveal; }
+  else if (c.match) $("next").onclick = () => grade(c.match.every(([, a], i) => window._pick?.[i] === a), true);
   else if (c.opts) $("next").onclick = () => grade(picked === c.a, true);
   else { $("got").onclick = () => grade(true); $("miss").onclick = () => grade(false); }
 }
-function reveal() { shown = true; Sound.play("reveal"); render(); }
+function reveal() {
+  shown = true;
+  const c = deck[pos];
+  if (c.match) Sound.play(c.match.every(([, a], i) => window._pick?.[i] === a) ? "got" : "miss", 0); else Sound.play("reveal");
+  render();
+}
 function grade(ok, quiet) {
   const c = deck[pos];
   if (!quiet) Sound.play(ok ? "got" : "miss", ok ? ++streak : (streak = 0));
   log.push({ c, ok });
-  if (ok) { right++; if (misses[c.id] && --misses[c.id] <= 0) delete misses[c.id]; }
+  if (ok) { right++; if (misses[c.id] && --misses[c.id] <= 0) { delete misses[c.id]; delete missCards[c.id]; } }
   else {
     misses[c.id] = 2; // get it right twice to clear it
-    // in practice, bring it back a few cards later; in the practice final, don't (it's a test)
+    if (c.part) { const { _opts, ...keep } = c; missCards[c.id] = keep; }
+    // when practising, bring it back a few cards later; not in a practice final (it's a test)
     if (S.mode !== "final" || S.wrongHere) deck.splice(Math.min(pos + 4, deck.length), 0, c);
   }
-  store.set("misses", misses);
-  pos++; shown = false; picked = null; window._draft = "";
+  store.set("misses", misses); store.set("missCards", missCards);
+  pos++; shown = false; picked = null; window._draft = ""; window._pick = null;
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -273,7 +324,7 @@ $("optChips").onclick = (e) => { const k = e.target.dataset.opt; if (!k) return;
 $("restart").onclick = build;
 document.addEventListener("keydown", (e) => {
   if (e.target.tagName === "TEXTAREA" && !(e.key === "Enter" && (e.metaKey || e.ctrlKey))) return;
-  if (pos >= deck.length || deck[pos].opts) return;
+  if (pos >= deck.length || deck[pos].opts || deck[pos].match) return;
   if (!shown && (e.key === " " || e.key === "Enter")) { e.preventDefault(); reveal(); }
   else if (shown && (e.key === "1" || e.key === "ArrowLeft")) grade(false);
   else if (shown && (e.key === "2" || e.key === "ArrowRight")) grade(true);

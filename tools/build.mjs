@@ -1,39 +1,112 @@
-// Builds extra.js (ch. 7–10 vocab + ch. 7–9 concept cards) and hooks.js
-// (memory hooks for every vocab card) from the two source apps, checked out
-// next to this repo. Run from the repo root: node tools/build.mjs
+// Builds bank.js (everything the practice final draws from) and hooks.js.
+// Sources, checked out next to this repo: going-deeper-greek-vocab,
+// going-deeper-greek-concepts, greek-tests (passages with parsing, diagrams),
+// greek-midterm-review-2026 (hand-written hooks). Run: node tools/build.mjs
 import fs from 'fs'; import vm from 'vm';
-const ctx = {}; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync('../going-deeper-greek-vocab/js/data.js', 'utf8') + '\n;this.S=VOCAB_SETS;', ctx);
-const concepts = JSON.parse(fs.readFileSync('../going-deeper-greek-concepts/data/concepts.json', 'utf8'));
+const load = (files, init = {}) => { const c = { window: {}, ...init }; vm.createContext(c); for (const f of files) vm.runInContext(fs.readFileSync(f, 'utf8'), c); return c; };
+const vctx = {}; vm.createContext(vctx);
+vm.runInContext(fs.readFileSync('../going-deeper-greek-vocab/js/data.js', 'utf8') + '\n;this.S=VOCAB_SETS;', vctx);
+const J = JSON.parse(fs.readFileSync('../going-deeper-greek-concepts/data/concepts.json', 'utf8'));
+const M = load(['../greek-tests/js/midterm.js']).window.MIDTERM;
+const local = load(['early.js', 'recent.js', 'midterm.js']).window;
+const QUIZ = [...local.EARLY, ...local.RECENT, ...local.MID];
+const RECENT = (src) => /^Q(7|8|9|10)$/.test(src);
 const strip = (s) => s.replace(/<[^>]+>/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(',')[0].trim();
-const cx = { window: {} }; vm.createContext(cx);
-for (const f of ['early.js', 'recent.js']) vm.runInContext(fs.readFileSync(f, 'utf8'), cx);
-const quizCards = [...cx.window.EARLY, ...cx.window.RECENT];
-const onQuiz = new Set(quizCards.filter((c) => c.g).map((c) => strip(c.g)));
+const chOf = (c) => +((c.tags || []).map((t) => /^ch-(\d+)$/.exec(t)?.[1]).find(Boolean) || 0);
+const isNew = (ch) => ch >= 6 && ch <= 11; // after the midterm (it covered ch. 2–5 and 12)
 
-const extra = [];
-// Vocab sets for ch. 7–10. (The vocab app files the list quiz 9 used under "Chapter 8".)
-for (const s of ctx.S) if ([7, 8, 9, 10].includes(s.chapter))
-  for (const w of s.words) if (w.tier === 'memorize' && !onQuiz.has(strip(w.g)))
-    extra.push({ src: 'Vocab', sec: 'Ch. 7–10 vocab', p: 'Meaning?', g: w.g, a: w.gloss });
-for (const c of concepts.cards) {
-  const ch = (c.tags || []).map((t) => /^ch-(\d+)$/.exec(t)?.[1]).find(Boolean);
-  if (!['7', '8', '9', '10'].includes(ch)) continue;
-  extra.push({ src: 'Concepts', sec: `Ch. ${ch} · ${c.short || c.name}`, p: `What is the ${c.name.replace(/ \(.*\)$/, '')}?`, a: c.oneLine, note: c.mnemonic || '' });
+// ── Vocab ──
+const vocab = [], seen = new Set();
+const addV = (g, a, recent, from) => { const k = strip(g); if (!a || seen.has(k)) return; seen.add(k); vocab.push({ g, a, recent, from }); };
+for (const c of QUIZ) if (c.sec === 'Vocab' && c.g && !c.opts && !c.match) addV(c.g, c.a, RECENT(c.src), c.src);
+for (const c of QUIZ) if (c.opts && c.sec === 'Vocab' && c.opts.length > 2) addV(c.g, c.a, RECENT(c.src), c.src);
+for (const s of vctx.S) for (const w of s.words) if (w.tier === 'memorize') addV(w.g, w.gloss, s.chapter >= 7 && s.chapter <= 10, `ch. ${s.chapter}`);
+
+// ── Category lists ──
+const cats = [];
+for (const s of J.sets) {
+  const ch = chOf(J.cards.find((c) => c.set === s.id) || {});
+  for (const g of s.groups || []) {
+    const names = J.cards.filter((c) => c.group === g.id).map((c) => c.name);
+    if (names.length < 2) continue;
+    cats.push({ p: `${s.name} — ${g.name.split(' — ')[0]}: name them.`, a: names.join(' · '), note: g.mnemonic || '', recent: isNew(ch), ch });
+  }
 }
-for (const c of extra) c.id = `${c.src}|${c.sec}|${c.g || c.p}`;
-fs.writeFileSync('extra.js', '// Built by tools/build.mjs — edit the source apps, not this.\nwindow.EXTRA = ' + JSON.stringify(extra, null, 1) + ';\n');
+cats.push(
+  { p: 'Participles — the 2 main (overarching) categories?', a: 'Adjectival · Verbal', recent: true, ch: 10 },
+  { p: 'Participles — adjectival: name them.', a: 'Attributive · Substantival', recent: true, ch: 10 },
+  { p: 'Participles — adverbial (circumstantial): name them.', a: 'Temporal · Manner · Means · Cause · Condition · Concession · Purpose · Result', recent: true, ch: 10 },
+  { p: 'Participles — “other verbal participles”: name them.', a: 'Attendant circumstance · Periphrastic · Redundant (pleonastic) · Imperatival · Indirect discourse · Complementary · Genitive absolute', recent: true, ch: 10 },
+  { p: 'Interpreting imperatives — the three kinds of factors?', a: 'Lexical · Grammatical · Contextual', recent: true, ch: 7 },
+);
 
-// Hooks: from the vocab app, plus the ones the midterm app already wrote by hand.
+// ── Classification (underlined word → category) ──
+const classify = [];
+for (const c of J.cards) for (const e of c.examples || []) {
+  if (!/\*[^*]+\*/.test(e.greek) || e.ref === 'The paradigm') continue;
+  const ch = chOf(c);
+  classify.push({ g: e.greek.replace(/\*([^*]+)\*/g, '<u>$1</u>') + (e.ref ? ` (${e.ref})` : ''), a: `${c.name} — ${c.oneLine}`, note: [e.english?.replace(/\*/g, ''), e.note].filter(Boolean).join(' · '), recent: isNew(ch), ch, set: c.set });
+}
+const PTC = [
+  ['καὶ νηστεύσας ἡμέρας τεσσεράκοντα … ὕστερον <u>ἐπείνασεν</u>', null],
+  ['καὶ <u>νηστεύσας</u> ἡμέρας τεσσεράκοντα … ὕστερον ἐπείνασεν (Matt 4:2)', 'Adverbial — temporal: “AFTER he had fasted forty days, he was hungry.”'],
+  ['οἱ μὲν οὖν ἐπορεύοντο <u>χαίροντες</u> ἀπὸ προσώπου τοῦ συνεδρίου (Acts 5:41)', 'Adverbial — manner: they went REJOICING.'],
+  ['τίς δὲ ἐξ ὑμῶν <u>μεριμνῶν</u> δύναται προσθεῖναι ἐπὶ τὴν ἡλικίαν αὐτοῦ πῆχυν ἕνα; (Matt 6:27)', 'Adverbial — means: BY worrying.'],
+  ['Ἰωσὴφ δὲ ὁ ἀνὴρ αὐτῆς, δίκαιος <u>ὢν</u> καὶ μὴ θέλων αὐτὴν δειγματίσαι (Matt 1:19)', 'Adverbial — cause: BECAUSE he was righteous.'],
+  ['καιρῷ γὰρ ἰδίῳ θερίσομεν μὴ <u>ἐκλυόμενοι</u> (Gal 6:9)', 'Adverbial — condition: we will reap IF we do not give up.'],
+  ['διότι <u>γνόντες</u> τὸν θεὸν οὐχ ὡς θεὸν ἐδόξασαν (Rom 1:21)', 'Adverbial — concession: ALTHOUGH they knew God.'],
+  ['νομικός τις ἀνέστη <u>ἐκπειράζων</u> αὐτόν (Luke 10:25)', 'Adverbial — purpose: stood up TO TEST him.'],
+  ['ἵνα τοὺς δύο κτίσῃ ἐν αὐτῷ εἰς ἕνα καινὸν ἄνθρωπον <u>ποιῶν</u> εἰρήνην (Eph 2:15)', 'Adverbial — result: SO making peace.'],
+  ['<u>πορευθέντες</u> οὖν μαθητεύσατε πάντα τὰ ἔθνη (Matt 28:19)', 'Attendant circumstance — GO and make disciples.'],
+  ['ἦν γὰρ <u>διδάσκων</u> αὐτοὺς ὡς ἐξουσίαν ἔχων (Mark 1:22)', 'Periphrastic — ἦν + participle = “he was teaching.”'],
+  ['<u>ἀποκριθεὶς</u> δὲ ὁ Ἰησοῦς εἶπεν αὐτοῖς (Matt 21:24)', 'Redundant (pleonastic) — “answering, Jesus said” = Jesus answered.'],
+  ['<u>Τελευτήσαντος</u> δὲ τοῦ Ἡρῴδου (Matt 2:19)', 'Genitive absolute — participle + genitive noun, not tied to the main clause: “when Herod died.”'],
+  ['<u>ἀποστυγοῦντες</u> τὸ πονηρόν, κολλώμενοι τῷ ἀγαθῷ (Rom 12:9)', 'Imperatival — “ABHOR what is evil.”'],
+  ['πᾶν πνεῦμα ὃ ὁμολογεῖ Ἰησοῦν Χριστὸν ἐν σαρκὶ <u>ἐληλυθότα</u> (1 John 4:2)', 'Indirect discourse — confesses THAT Jesus Christ HAS COME in the flesh.'],
+  ['ὅτε ἐτέλεσεν ὁ Ἰησοῦς <u>διατάσσων</u> τοῖς δώδεκα μαθηταῖς αὐτοῦ (Matt 11:1)', 'Complementary — completes ἐτέλεσεν: “finished INSTRUCTING.”'],
+  ['πόθεν οὖν ἔχεις τὸ ὕδωρ τὸ <u>ζῶν</u>; (John 4:11)', 'Attributive — “the LIVING water.”'],
+  ['<u>ὁ πιστεύων</u> εἰς αὐτὸν οὐ κρίνεται (John 3:18)', 'Substantival — “THE ONE WHO BELIEVES in him.”'],
+].filter(([, a]) => a);
+for (const [g, a] of PTC) classify.push({ g, a, recent: true, ch: 10, set: 'participle' });
+for (const c of QUIZ) if (/Classify|Aspect/.test(c.sec) || /^2\.4[a-f]$/.test(c.n)) classify.push({ g: c.g, p: c.p, a: c.a, note: c.note, recent: RECENT(c.src), from: c.src });
+
+// ── Passages: parsing, translation, verb aspect ──
+const ASPECT = { pres: 'imperfective', impf: 'imperfective', aor: 'perfective', perf: 'stative', plpf: 'stative', fut: 'future (aspect debated)' };
+const T = { pres: 'present', impf: 'imperfect', aor: 'aorist', perf: 'perfect', plpf: 'pluperfect', fut: 'future', act: 'active', 'mid/pass': 'middle/passive', mid: 'middle', pass: 'passive',
+  ind: 'indicative', ptc: 'participle', inf: 'infinitive', subj: 'subjunctive', impv: 'imperative', nom: 'nom.', gen: 'gen.', dat: 'dat.', acc: 'acc.', sg: 'sg.', pl: 'pl.', masc: 'masc.', fem: 'fem.', neut: 'neut.' };
+const say = (tag) => tag.replace(/(\d)([sp])\b/, (_, n, x) => `${n}${n === '1' ? 'st' : n === '2' ? 'nd' : 'rd'} ${x === 's' ? 'singular' : 'plural'}`).split(' ').map((w) => T[w] || w).join(' ');
+const parse = [], translate = [], further = [];
+for (const p of M.passages) for (const v of p.verses) {
+  const words = v.w.map((x) => x.split('|'));
+  const text = words.map((w) => w[0]).join(' ');
+  const ref = `${p.ref.split(' ')[0]} ${p.ref.split(' ')[1].split(':')[0]}:${v.v}`;
+  translate.push({ g: text, a: `${v.en} (${ref})`, recent: false });
+  words.forEach(([form, lex, gloss, tag], i) => {
+    const m = /^(pres|impf|aor|perf|plpf|fut) /.exec(tag);
+    if (!m) return;
+    const clean = form.replace(/[\[\].,;·:“”’]/g, '');
+    const ptc = / ptc | inf /.test(` ${tag} `);
+    parse.push({ g: clean, ctx: words.map((w, j) => j === i ? `<u>${w[0]}</u>` : w[0]).join(' ') + ` (${ref})`, a: `${say(tag)} — from ${lex}, “${gloss}”`, ptc, tense: m[1] });
+    further.push({ g: words.map((w, j) => j === i ? `<u>${w[0]}</u>` : w[0]).join(' ') + ` (${ref})`,
+      a: `${say(tag.split(' ')[0])} → ${ASPECT[m[1]]} aspect · ${ptc ? 'non-finite (' + (/ptc/.test(tag) ? 'participle' : 'infinitive') + ')' : 'finite'}`, note: `${clean} = ${say(tag)} of ${lex}` });
+  });
+}
+for (const c of QUIZ) if (/Translation/.test(c.sec) && c.g) translate.push({ g: c.g, a: c.a, recent: RECENT(c.src) || c.src === 'Mid', from: c.src });
+
+// ── Diagrams, definition questions, extra credit ──
+const diagram = M.diagrams.map((d) => ({ g: d.greek, a: d.lines.map(([n, w, why]) => `${'   '.repeat(n)}${w} — ${why}`).join('\n'), note: (d.notes || []).join(' '), ref: d.ref }));
+const defs = QUIZ.filter((c) => RECENT(c.src) && !c.g && !/Extra/.test(c.sec) && /^What is|^What's|^What does|^Define|^Why/.test(c.p)).map((c) => ({ p: c.p, a: c.a, note: c.note, from: c.src }));
+const ec = QUIZ.filter((c) => /Extra/.test(c.sec)).map((c) => ({ p: c.p, g: c.g, a: c.a, note: c.note, recent: RECENT(c.src), from: c.src }));
+
+const BANK = { vocab, cats, classify, parse, translate, further, diagram, defs, ec };
+fs.writeFileSync('bank.js', '// Built by tools/build.mjs — edit the sources, not this.\nwindow.BANK = ' + JSON.stringify(BANK) + ';\n');
+console.log(Object.entries(BANK).map(([k, v]) => `${k} ${v.length} (${v.filter((x) => x.recent).length} recent)`).join(' · '));
+
+// ── Hooks ──
 const map = {};
-for (const s of ctx.S) for (const w of s.words) if (w.mn) map[strip(w.g)] ??= { mn: w.mn, icon: w.icon || '' };
+for (const s of vctx.S) for (const w of s.words) if (w.mn) map[strip(w.g)] ??= { mn: w.mn, icon: w.icon || '' };
 const old = fs.readFileSync('../greek-midterm-review-2026/hooks.js', 'utf8');
-const oldHooks = JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1));
-for (const [g, h] of Object.entries(oldHooks)) map[strip(g)] ??= h;
-const out = {}, missing = [];
-for (const c of [...quizCards, ...extra]) {
-  if (!c.g || !(c.sec === 'Vocab' || c.src === 'Vocab')) continue;
-  const h = map[strip(c.g)]; if (h) out[c.g] = h; else missing.push(c.g);
-}
-fs.writeFileSync('hooks.js', '// Built by tools/build.mjs from the vocab app — edit that, not this.\nwindow.HOOKS = ' + JSON.stringify(out, null, 1) + ';\n');
-console.log(extra.length, 'extra cards;', Object.keys(out).length, 'hooks; no hook:', missing.join(' | '));
+for (const [g, h] of Object.entries(JSON.parse(old.slice(old.indexOf('{'), old.lastIndexOf('}') + 1)))) map[strip(g)] ??= h;
+const out = {};
+for (const g of [...vocab.map((v) => v.g), ...QUIZ.filter((c) => c.g).map((c) => c.g)]) { const h = map[strip(g)]; if (h) out[g] = h; }
+fs.writeFileSync('hooks.js', '// Built by tools/build.mjs from the vocab app — edit that, not this.\nwindow.HOOKS = ' + JSON.stringify(out) + ';\nwindow.HOOKS_BY = ' + JSON.stringify(map) + ';\n');
