@@ -13,30 +13,31 @@
 <meta name="apple-mobile-web-app-title" content="Greek Final" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <style>
-:root { --bg: #f4f5f9; --paper: #fff; --ink: #181a22; --mute: #636878; --line: #dde0e8; --accent: #3b5bdb; --key: #eef3ff; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1016; --paper: #171a23; --ink: #e8eaf2; --mute: #9aa0b3; --line: #2a2f3c; --accent: #7c95ff; --key: #1c2440; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #0e1016; --paper: #171a23; --ink: #e8eaf2; --mute: #9aa0b3; --line: #2a2f3c; --accent: #7c95ff; --key: #1c2440; color-scheme: dark; }
+:root { --bg: #f4f5f9; --paper: #fff; --ink: #181a22; --mute: #636878; --line: #dde0e8; --accent: #3b5bdb; --key: #eef3ff;
+  --ok: #1f9d55; --bad: #d64545; --part: #c98a12; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1016; --paper: #171a23; --ink: #e8eaf2; --mute: #9aa0b3; --line: #2a2f3c; --accent: #7c95ff; --key: #1c2440; --ok: #3ccf7f; --bad: #ff6b6b; --part: #f0b23a; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0e1016; --paper: #171a23; --ink: #e8eaf2; --mute: #9aa0b3; --line: #2a2f3c; --accent: #7c95ff; --key: #1c2440; --ok: #3ccf7f; --bad: #ff6b6b; --part: #f0b23a; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, "Times New Roman", serif; }
+.sans { font-family: system-ui, -apple-system, sans-serif; }
 .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line);
   font-family: system-ui, -apple-system, sans-serif; }
 .bar a, .bar button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
-.bar button.on { border-color: var(--accent); color: var(--accent); }
 .paper { max-width: 760px; margin: 16px auto 48px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 24px 20px; }
 h1 { text-align: center; font-size: 20px; font-weight: normal; margin: 0 0 4px; }
 .sub { text-align: center; color: var(--mute); font-size: 14px; margin-bottom: 20px; }
 h2 { font-size: 17px; margin: 28px 0 6px; }
 h3 { font-size: 15px; font-weight: normal; margin: 16px 0 6px; }
-.q { margin: 14px 0; }
+.q { margin: 14px 0; position: relative; }
 .g { font-family: "Gentium Plus", "SBL Greek", Palatino, "Palatino Linotype", Georgia, serif; font-size: 19px; }
-.g u { text-decoration-color: var(--accent); text-underline-offset: 3px; }
+u { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 table { width: 100%; border-collapse: collapse; margin: 6px 0; }
 td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
-td.g { width: 40%; }
 .k { display: none; background: var(--key); border-left: 3px solid var(--accent); padding: 6px 10px; margin-top: 6px; border-radius: 4px;
   font: 14px/1.45 system-ui, -apple-system, sans-serif; white-space: pre-line; }
-td .k { margin-top: 4px; }
 body.key .k { display: block; }
+.k.diag { font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: pre; overflow-x: auto; }
+.tip { color: var(--mute); font: 13px system-ui, sans-serif; text-align: center; margin-top: -10px; }
 .fill { display: block; width: 100%; margin-top: 6px; border: 0; border-bottom: 1.5px solid var(--line); background: transparent; color: var(--accent);
   font: 16px/1.45 system-ui, -apple-system, sans-serif; padding: 4px 2px; border-radius: 0; resize: none; overflow: hidden; }
 textarea.fill { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: color-mix(in srgb, var(--paper) 92%, var(--accent)); }
@@ -45,18 +46,49 @@ select.fill { display: inline-block; width: auto; margin: 0 0 0 6px; border: 1px
 .mono { font-family: ui-monospace, Menlo, monospace !important; font-size: 14px !important; }
 .circ { border: 2px solid transparent; background: none; color: var(--ink); font: inherit; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
 .circ.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.scroll { overflow-x: auto; }
-.keyonly { display: none; } body.key .keyonly { display: block; }
-.big { display: block; width: 100%; margin: 24px 0 4px; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: #fff; font: 700 16px system-ui, -apple-system, sans-serif; cursor: pointer; }
-@media print { .big { display: none; } }
 .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
 @media (max-width: 560px) { .opts { grid-template-columns: 1fr 1fr; } }
-body.key [data-ok="y"] { box-shadow: inset 4px 0 0 #1f9d55; }
-body.key [data-ok="n"] { box-shadow: inset 4px 0 0 #d64545; }
-body.key .fill { pointer-events: none; }
-.diag { font-family: ui-monospace, Menlo, monospace; font-size: 14px; white-space: pre; overflow-x: auto; }
-.tip { color: var(--mute); font: 13px system-ui, sans-serif; text-align: center; margin-top: -10px; }
-@media print { body { font-size: 11pt; line-height: 1.35; } .g { font-size: 12.5pt !important; } b.g { font-size: 11.5pt !important; } h1 { font-size: 14pt; } .sub { margin-bottom: 8px; } h2 { font-size: 12pt; margin: 14px 0 4px; } h3 { font-size: 11pt; margin: 8px 0 4px; } .q { margin: 6px 0; } td { padding: 3px 6px; } .fill { font-size: 11pt; margin-top: 2px; padding: 0; } textarea.fill { min-height: 0; } .circ { padding: 0 6px; } .opts { grid-template-columns: repeat(4, 1fr) !important; } .paper { padding: 0; } .fill::placeholder { color: transparent; } textarea.fill { border: 0; background: none; } h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
+body.key .fill, body.key .circ { pointer-events: none; }
+.badge { display: none; float: right; font: 700 12px system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; color: #fff; margin-left: 6px; }
+body.key .badge { display: inline-block; }
+.badge.full { background: var(--ok); } .badge.some { background: var(--part); } .badge.none { background: var(--bad); }
+.big { display: block; width: 100%; margin: 14px 0 4px; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: #fff; font: 700 16px system-ui, -apple-system, sans-serif; cursor: pointer; }
+.big.alt { background: var(--paper); color: var(--accent); border: 1.5px solid var(--accent); }
+.keyonly { display: none; } body.key .keyonly { display: block; }
+body.key .preonly { display: none; }
+.summary { font: 15px/1.5 system-ui, sans-serif; border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 18px 0 6px; }
+.summary .tot { font-size: 28px; font-weight: 800; }
+.summary div.row { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 4px 0; }
+#walk { display: none; position: fixed; inset: 0; z-index: 10; background: var(--bg); overflow-y: auto; font-family: system-ui, -apple-system, sans-serif; }
+#walk.on { display: block; }
+.wtop { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+.wtop .grow { flex: 1; font-size: 13px; color: var(--mute); }
+.wtop button, .wnav button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+.wbar { height: 5px; background: var(--line); } .wbar i { display: block; height: 100%; background: var(--accent); }
+.wcard { max-width: 640px; margin: 14px auto; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.wtag { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.wq { font-weight: 600; margin: 6px 0 10px; }
+.wbox { border-radius: 10px; padding: 9px 11px; margin-top: 10px; background: var(--key); white-space: pre-line; font-size: 15px; }
+.wbox.diag { font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: pre; overflow-x: auto; }
+.wbox b.l { display: block; font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); margin-bottom: 2px; white-space: normal; }
+.wbox.mine { background: color-mix(in srgb, var(--paper) 85%, var(--mute)); }
+.wbox.how { background: color-mix(in srgb, var(--paper) 82%, var(--part)); white-space: normal; }
+.chipz { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chipz span { font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1.5px solid; }
+.chipz .y { border-color: var(--ok); color: var(--ok); } .chipz .n { border-color: var(--bad); color: var(--bad); }
+.score { font-size: 26px; font-weight: 800; }
+.wnav { max-width: 640px; margin: 0 auto 40px; padding: 0 16px; display: flex; gap: 8px; }
+.wnav button { flex: 1; padding: 13px; }
+.wnav button.go { background: var(--accent); color: #fff; border: 0; }
+.ovr { display: flex; gap: 8px; margin-top: 12px; }
+.ovr button { flex: 1; border: 1px solid var(--line); background: var(--paper); color: var(--mute); border-radius: 10px; padding: 8px; font: 13px system-ui, sans-serif; cursor: pointer; }
+.ovr button.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.step { margin: 4px 0; }
+@media print { .fill::placeholder { color: transparent; } textarea.fill { border: 0; background: none; } h2, h3 { break-after: avoid; }
+  .bar, .tip, .big, .summary, #walk, .badge { display: none !important; }
+  body { background: #fff; font-size: 11pt; line-height: 1.35; } .g { font-size: 12.5pt !important; } h1 { font-size: 14pt; } h2 { font-size: 12pt; margin: 14px 0 4px; }
+  h3 { font-size: 11pt; margin: 8px 0 4px; } .q { margin: 6px 0; break-inside: avoid; } td { padding: 3px 6px; } .fill { font-size: 11pt; margin-top: 2px; padding: 0; }
+  .circ { padding: 0 6px; } .opts { grid-template-columns: repeat(4, 1fr) !important; } .paper { border: 0; margin: 0; max-width: none; padding: 0; } }
 </style>
 </head>
 <body>
@@ -66,152 +98,308 @@ body.key .fill { pointer-events: none; }
   <a href="print/Practice_Final_Exam.pdf" target="_blank" rel="noopener">Print (PDF)</a>
 </div>
 <div class="paper" id="paper"></div>
+<div id="walk"></div>
 <script>
-// A sample final built on the midterm's layout. Weighted to ch. 6–10 (quizzes 7–10);
-// items marked "(review)" are from before the midterm.
+// ── The exam ───────────────────────────────────────────────────────────
+// Every item: id, part, type, pts, key (the answer), rub (groups of accepted
+// words; each group found earns its share), need (groups for full marks,
+// default all), clue (how to spot it), note (why).
 const u = (s) => s.replace(/\*([^*]+)\*/g, "<u>$1</u>");
-const EXAM = [
-  { h: "1. Vocabulary (25 pts total)" },
-  { h3: "1.1 Write the correct meaning next to the vocab word", table2: [
-    ["δοκιμάζω", "I examine, test, prove"], ["κωλύω", "I hinder, prevent"], ["ῥύομαι", "I rescue, deliver"], ["πειρασμός, ὁ", "temptation, trial, test"],
-    ["κληρονομέω", "I inherit, obtain"], ["μεριμνάω", "I am anxious, worry"], ["ἀρέσκω", "I please"], ["κρύπτω", "I hide, conceal"],
-    ["θλῖψις, -εως, ἡ", "tribulation, affliction (review)"], ["ἱκανός", "sufficient, able, worthy (review)"]] },
-  { h3: "1.2 Matching", match: [
-    ["παράπτωμα, τό", "1. I hold back, hold fast", "2"], ["κατακρίνω", "2. Transgression, trespass", "4"], ["καταλύω", "3. I accomplish, achieve", "5"],
-    ["κατέχω", "4. I condemn", "1"], ["κατεργάζομαι", "5. I throw down, destroy", "3"]] },
-  { h3: "1.3 True or False: Circle the correct answer", tf: [
-    ["ὑψόω means I exalt, lift up", "TRUE"], ["παλαιός means new", "FALSE — old, former"], ["πάσχω means I rejoice", "FALSE — I suffer"],
-    ["θησαυρός means treasure", "TRUE"], ["ἐπαύριον means yesterday", "FALSE — tomorrow"]] },
-  { h3: "1.4 Multiple Choice: Circle the correct answer", mc: [
-    ["πόλεμος", ["Harbor", "War", "City", "Wall"], "War"], ["ποιμήν", ["Shepherd", "Fisherman", "Servant", "Priest"], "Shepherd"],
-    ["γρηγορέω", ["I sleep", "I am watchful", "I pray", "I wander"], "I am watchful"], ["κλαίω", ["I laugh", "I weep", "I call", "I shout"], "I weep"],
-    ["δῶρον", ["Gift", "Door", "Word", "Law"], "Gift"]] },
+const PARTS = {
+  1: { name: "Vocabulary", pts: 25, how: "Do every word you know first, then come back.\nMultiple choice and true/false: rule options out by part of speech — verbs are glossed “I …”, nouns aren't.\nMatching: start with the pairs you're sure of; the last ones fall out." },
+  2: { name: "Categories", pts: 35, how: "The points tell you how many to write (5pts = 5 categories).\nUse the mnemonics from the concepts app.\nWhere extras earn +1 / −1, add only the ones you're sure of." },
+  3: { name: "Translation & Parsing", pts: 32, how: "Translation: 1) find the main verb, 2) its subject, 3) its objects, 4) hang everything else off those.\nParsing a finite verb: tense · voice · mood · person · number · lexical form.\nParsing a participle: tense · voice · participle · case · number · gender · lexical form." },
+  4: { name: "Classification", pts: 20, how: "A finite verb: 1) tense-form → 2) aspect → 3) a clue in the context (πολλάκις = repeated; a time word pointing ahead = futuristic; a past story told in the present = historical).\nA participle: article and no noun → substantival; with εἰμί → periphrastic; genitive noun + participle → genitive absolute; aorist participle before an aorist command → attendant circumstance; otherwise adverbial — ask when? how? why? if? although? in order to?\nA noun: name the case, then the category." },
+  5: { name: "Sentence Diagram", pts: 10, how: "1) Main verb and its subject on the base line.\n2) Direct object next to the verb.\n3) Every other word or phrase hangs under the word it modifies — participles under the noun they describe, prepositional phrases under what they tell about." },
+  6: { name: "Chapter 10 Items", pts: 9, how: "Definitions: say WHAT it is in one line, then give a Greek example. A good example often saves the point." },
+  7: { name: "Further Classification", pts: 18, how: "For every verb, the same three steps:\n1) Tense-form.\n2) Aspect: present/imperfect → imperfective; aorist → perfective; perfect/pluperfect → stative.\n3) Category from the context (imperatives: specific occasion vs. general; verbs of motion)." },
+  8: { name: "Extra Credit", pts: 0, how: "No penalty for trying — write something for every one." },
+};
+const ITEMS = [];
+const add = (part, x) => ITEMS.push({ part, pts: 1, type: "text", ...x });
 
-  { h: "2. Categories (35 pts total)" },
-  { q: "2.1 Name the three verbal aspects AND the tense-forms that go with each. (6pts)", k: "Imperfective — present, imperfect\nPerfective — aorist\nStative — perfect, pluperfect" },
-  { q: "2.2 Name the four types of verbs, and say which are telic and which are atelic. (4pts)", k: "Telic: Performance · Punctual (prefer the aorist)\nAtelic: Stative · Activity (prefer the present/imperfect)" },
-  { q: "2.3 Name five categories of the present tense. (5pts)", k: "Any five: Progressive · Durative · Iterative · Gnomic · Instantaneous · Historical · Tendential · Futuristic · Perfective" },
-  { q: "2.4 What are the four uses of the imperfect? (4pts)", k: "Progressive · Inceptive · Iterative · Tendential" },
-  { q: "2.5 What are the five uses of the future? (5pts)", k: "Predictive · Imperatival · Deliberative · Gnomic · Progressive" },
-  { q: "2.6 Name five categories of the aorist. (5pts)", k: "Any five: Constative · Inceptive · Culminative · Gnomic · Epistolary · Futuristic · Dramatic" },
-  { q: "2.7 What are the 2 main categories of participles? AND list four types of adverbial participles. (6pts)", k: "Adjectival · Verbal\nAdverbial (any four): Temporal · Manner · Means · Cause · Condition · Concession · Purpose · Result" },
+[["δοκιμάζω", "I examine, test, prove", ["examine", "test*", "prove", "approve"]], ["κωλύω", "I hinder, prevent", ["hinder*", "prevent*", "forbid*", "stop*"]],
+ ["ῥύομαι", "I rescue, deliver", ["rescue*", "deliver*", "save*"]], ["πειρασμός, ὁ", "temptation, trial, test", ["tempt*", "trial*", "test*"]],
+ ["κληρονομέω", "I inherit, obtain", ["inherit*", "obtain*"]], ["μεριμνάω", "I am anxious, worry", ["anxi*", "worr*", "care*"]],
+ ["ἀρέσκω", "I please", ["pleas*"]], ["κρύπτω", "I hide, conceal", ["hide*", "hid", "conceal*", "cover*"]],
+ ["θλῖψις, -εως, ἡ", "tribulation, affliction (review)", ["tribulation*", "affliction*", "oppression*", "distress*", "trouble*", "persecution*"]],
+ ["ἱκανός", "sufficient, able, worthy (review)", ["sufficient", "able", "worthy", "enough", "capable", "fit"]]]
+  .forEach(([g, key, terms], i) => add(1, { id: `1.1.${i + 1}`, type: "vocab", g, key, rub: [terms] }));
+[["παράπτωμα, τό", "2"], ["κατακρίνω", "4"], ["καταλύω", "5"], ["κατέχω", "1"], ["κατεργάζομαι", "3"]]
+  .forEach(([g, n], i) => add(1, { id: `1.2.${i + 1}`, type: "match", g, key: n }));
+const MATCH_OPTS = ["1. I hold back, hold fast", "2. Transgression, trespass", "3. I accomplish, achieve", "4. I condemn", "5. I throw down, destroy"];
+[["ὑψόω means I exalt, lift up", "TRUE", ""], ["παλαιός means new", "FALSE", "παλαιός = old, former. New is καινός or νέος."],
+ ["πάσχω means I rejoice", "FALSE", "πάσχω = I suffer (think passion). Rejoice is χαίρω."], ["θησαυρός means treasure", "TRUE", ""],
+ ["ἐπαύριον means yesterday", "FALSE", "ἐπαύριον = tomorrow, the next day."]]
+  .forEach(([g, key, note], i) => add(1, { id: `1.3.${i + 1}`, type: "tf", g, key, note }));
+[["πόλεμος", ["Harbor", "War", "City", "Wall"], "War"], ["ποιμήν", ["Shepherd", "Fisherman", "Servant", "Priest"], "Shepherd"],
+ ["γρηγορέω", ["I sleep", "I am watchful", "I pray", "I wander"], "I am watchful"], ["κλαίω", ["I laugh", "I weep", "I call", "I shout"], "I weep"],
+ ["δῶρον", ["Gift", "Door", "Word", "Law"], "Gift"]]
+  .forEach(([g, opts, key], i) => add(1, { id: `1.4.${i + 1}`, type: "mc", g, opts, key }));
 
-  { h: "3. Translation & Parsing (32 pts)" },
-  { q: "3.1 ὅσοι δὲ ἔλαβον αὐτόν, ἔδωκεν αὐτοῖς ἐξουσίαν τέκνα θεοῦ γενέσθαι, τοῖς πιστεύουσιν εἰς τὸ ὄνομα αὐτοῦ (12pts)", g: true, k: "But as many as received him, he gave them authority to become children of God — to those who believe in his name. (John 1:12)" },
-  { q: "3.2 Ἐγερθεὶς παράλαβε τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ πορεύου εἰς γῆν Ἰσραήλ (5pts)", g: true, k: "Get up, take the child and his mother, and go into the land of Israel. (Matt 2:20)" },
-  { q: "3.3 μαρτυρεῖ περὶ αὐτοῦ καὶ κέκραγεν λέγων (5pts)", g: true, k: "He testifies about him and has cried out (cries out), saying … (John 1:15)" },
-  { q: "3.4 Parse τεθνήκασιν (5pts)", g: true, k: "Perfect active indicative, 3rd plural, from θνῄσκω — “they have died” (are dead)." },
-  { q: "3.5 Parse πιστεύουσιν in 3.1 (5pts)", g: true, k: "Present active participle, dative plural masculine, from πιστεύω — “to those who believe.” (The same form can be present active indicative 3rd plural; the article τοῖς shows it is the participle here.)" },
+add(2, { id: "2.1", pts: 6, q: "Name the three verbal aspects AND the tense-forms that go with each.", key: "Imperfective — present, imperfect\nPerfective — aorist\nStative — perfect, pluperfect",
+  rub: [["imperfective"], ["perfective"], ["stative"], ["present"], ["imperfect"], ["aorist"], ["perfect"], ["pluperfect"]], clue: "Film · Photo · Footprint: film = in progress (present, imperfect), photo = the whole (aorist), footprint = the state left behind (perfect, pluperfect)." });
+add(2, { id: "2.2", pts: 4, q: "Name the four types of verbs, and say which are telic and which are atelic.", key: "Telic: Performance · Punctual (prefer the aorist)\nAtelic: Stative · Activity (prefer the present/imperfect)",
+  rub: [["performance"], ["punctual"], ["stative", "state*"], ["activity", "activities"], ["telic"], ["atelic"]], clue: "Telic = has a built-in end (τέλος = end). Performances and punctual acts end; states and activities don't." });
+add(2, { id: "2.3", pts: 5, q: "Name five categories of the present tense.", key: "Any five: Progressive · Durative · Iterative · Gnomic · Instantaneous · Historical · Tendential · Futuristic · Perfective",
+  rub: [["progressive"], ["durative"], ["iterative"], ["gnomic"], ["instantaneous", "aoristic"], ["historical"], ["tendential", "conative"], ["futuristic"], ["perfective"]], need: 5, clue: "Nine to choose from: four “live” ones (progressive, durative, iterative, gnomic) and five special ones (instantaneous, historical, tendential, futuristic, perfective)." });
+add(2, { id: "2.4", pts: 4, q: "What are the four uses of the imperfect?", key: "Progressive · Inceptive · Iterative · Tendential",
+  rub: [["progressive"], ["inceptive", "ingressive"], ["iterative", "customary"], ["tendential", "conative"]], clue: "Was doing · began doing · kept doing · tried doing." });
+add(2, { id: "2.5", pts: 5, q: "What are the five uses of the future?", key: "Predictive · Imperatival · Deliberative · Gnomic · Progressive",
+  rub: [["predictive"], ["imperatival", "imperative", "command"], ["deliberative"], ["gnomic"], ["progressive"]], clue: "Will · Shall · How? · Always · Still." });
+add(2, { id: "2.6", pts: 5, q: "Name five categories of the aorist.", key: "Any five: Constative · Inceptive · Culminative · Gnomic · Epistolary · Futuristic · Dramatic",
+  rub: [["constative"], ["inceptive", "ingressive"], ["culminative", "culminate"], ["gnomic"], ["epistolary"], ["futuristic", "proleptic"], ["dramatic"]], need: 5, clue: "Three about the event (whole · beginning · end) and four that aren't really past (gnomic · epistolary · futuristic · dramatic)." });
+add(2, { id: "2.7", pts: 6, q: "What are the 2 main categories of participles? AND list four types of adverbial participles.", key: "Adjectival · Verbal\nAdverbial (any four): Temporal · Manner · Means · Cause · Condition · Concession · Purpose · Result",
+  rub: [["adjectival"], ["verbal"], ["temporal", "time"], ["manner"], ["means"], ["cause", "causal"], ["condition", "conditional"], ["concession", "concessive"], ["purpose"], ["result"]], need: 6, clue: "Adverbial participles answer a question about the main verb: when · how · by what · why · if · although · in order to · with what result." });
 
-  { h: "4. Classification (20 pts)" },
-  { p: "Classify all the underlined words" },
-  ...[
-    ["ἱλαρὸν δότην *ἀγαπᾷ* ὁ θεός", "Gnomic present — a timeless truth: God loves a cheerful giver. (2 Cor 9:7)"],
-    ["πολλάκις *πίπτει* εἰς τὸ πῦρ", "Iterative present — he often falls (again and again). (Matt 17:15)"],
-    ["καὶ *ἔρχεται* πρὸς τοὺς μαθητάς", "Historical present — a past event told in the present for vividness. (Matt 26:40)"],
-    ["μετὰ τρεῖς ἡμέρας *ἐγείρομαι*", "Futuristic present — “I will rise.” (Matt 27:63)"],
-    ["ἔστη καὶ *περιεπάτει*", "Inceptive imperfect — he began to walk. (Acts 3:8)"],
-    ["ἐδίωκον τὴν ἐκκλησίαν τοῦ θεοῦ καὶ *ἐπόρθουν* αὐτήν", "Tendential imperfect — tried to destroy it (didn't finish). (Gal 1:13)"],
-    ["ἅγιοι *ἔσεσθε*, ὅτι ἐγὼ ἅγιός εἰμι", "Imperatival future — “you shall be holy.” (1 Pet 1:16)"],
-    ["δι᾿ ὑμᾶς *ἐπτώχευσεν* πλούσιος ὤν", "Inceptive aorist — he became poor. (2 Cor 8:9)"],
-    ["ἐγὼ γὰρ *ἔμαθον* ἐν οἷς εἰμι αὐτάρκης εἶναι", "Culminative aorist — I have (finally) learned. (Phil 4:11)"],
-    ["ἰδοὺ *ἦλθεν* κύριος ἐν ἁγίαις μυριάσιν αὐτοῦ", "Futuristic aorist — the Lord comes: future told as done, it's that certain. (Jude 14)"],
-    ["τὸν καλὸν ἀγῶνα *ἠγώνισμαι*", "Consummative perfect — stresses the finished action: I have fought. (2 Tim 4:7)"],
-    ["*ἀφέωνταί* σοι αἱ ἁμαρτίαι σου", "Intensive perfect — stresses the present state: your sins ARE forgiven. (Luke 5:20)"],
-    ["*πορευθέντες* οὖν μαθητεύσατε πάντα τὰ ἔθνη", "Attendant circumstance participle — GO and make disciples. (Matt 28:19)"],
-    ["ἦν γὰρ *διδάσκων* αὐτούς", "Periphrastic participle — ἦν + participle: he was teaching. (Mark 1:22)"],
-    ["*ὁ πιστεύων* εἰς αὐτὸν οὐ κρίνεται", "Substantival participle — the one who believes. (John 3:18)"],
-    ["Ἰωσὴφ … δίκαιος *ὢν* καὶ μὴ θέλων αὐτὴν δειγματίσαι", "Adverbial participle — cause: because he was righteous. (Matt 1:19)"],
-    ["νομικός τις ἀνέστη *ἐκπειράζων* αὐτόν", "Adverbial participle — purpose: stood up to test him. (Luke 10:25)"],
-    ["ὄνομα *αὐτῷ* Ἰωάννης (review)", "Dative of possession — his name was John. (John 1:6)"],
-    ["βάπτισμα *μετανοίας* (review)", "Genitive of description — a repentance baptism. (Mark 1:4)"],
-    ["*τεσσεράκοντα ἡμέρας* (review)", "Accusative of measure (extent of time) — for forty days. (Mark 1:13)"],
-  ].map(([g, k], i) => ({ q: `4.${i + 1} ${u(g)}`, g: true, k })),
+add(3, { id: "3.1", pts: 12, g: "ὅσοι δὲ ἔλαβον αὐτόν, ἔδωκεν αὐτοῖς ἐξουσίαν τέκνα θεοῦ γενέσθαι, τοῖς πιστεύουσιν εἰς τὸ ὄνομα αὐτοῦ", q: "Translate.",
+  key: "But as many as received him, he gave them authority to become children of God — to those who believe in his name. (John 1:12)",
+  rub: [["as many", "whoever", "all who", "those who", "everyone who", "who"], ["received", "receive*", "accepted", "accept*", "took"], ["gave", "give*", "granted"], ["authority", "right", "power"], ["become", "be"], ["children", "child"], ["god"], ["believe*"], ["name"]],
+  clue: "Main verb: ἔδωκεν (he gave). ὅσοι … ἔλαβον is a relative clause put first. γενέσθαι completes ἐξουσίαν (“authority to become”). τοῖς πιστεύουσιν restates αὐτοῖς." });
+add(3, { id: "3.2", pts: 5, g: "Ἐγερθεὶς παράλαβε τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ πορεύου εἰς γῆν Ἰσραήλ", q: "Translate.",
+  key: "Get up, take the child and his mother, and go into the land of Israel. (Matt 2:20)",
+  rub: [["get up", "rise", "arise", "risen", "raised", "wake", "awake"], ["take", "taking"], ["child"], ["mother"], ["go", "travel", "proceed", "journey"], ["israel"]],
+  clue: "Two imperatives (παράλαβε, πορεύου). Ἐγερθείς is an aorist participle before an aorist imperative → attendant circumstance: translate it as a command too — “Get up.”" });
+add(3, { id: "3.3", pts: 5, g: "μαρτυρεῖ περὶ αὐτοῦ καὶ κέκραγεν λέγων", q: "Translate.",
+  key: "He testifies about him and has cried out (cries out), saying … (John 1:15)",
+  rub: [["testif*", "witness*"], ["about", "concerning", "of"], ["cried", "cries", "cry", "shouted", "shouts", "called"], ["saying", "said", "says"]],
+  clue: "κέκραγεν is a perfect of κράζω with present force: “cries out.”" });
+add(3, { id: "3.4", pts: 5, g: "τεθνήκασιν", q: "Parse.", key: "Perfect active indicative, 3rd plural, from θνῄσκω — “they have died” (are dead).",
+  rub: [["perfect", "perf"], ["active", "act"], ["indicative", "ind"], ["third", "3rd", "3", "3p", "3pl"], ["plural", "pl", "3p", "3pl"], ["θνησκω", "die", "died", "dead"]],
+  clue: "Reduplication (τε-) + κ + -ασι(ν) = perfect active 3rd plural. The stem θνη- is θνῄσκω, “I die.”" });
+add(3, { id: "3.5", pts: 5, g: "πιστεύουσιν (in 3.1)", q: "Parse.", key: "Present active participle, dative plural masculine, from πιστεύω — “to those who believe.”",
+  rub: [["present", "pres"], ["active", "act"], ["participle", "ptc", "part"], ["dative", "dat"], ["plural", "pl"], ["masculine", "masc"], ["πιστευω", "believe*"]],
+  clue: "Trap: πιστεύουσιν can also be present indicative 3rd plural (“they believe”). The article τοῖς in front makes it a dative plural participle." });
 
-  { h: "5. Sentence Diagram" },
-  { q: "Sentence diagram the following…<br>ἐγένετο Ἰωάννης [ὁ] βαπτίζων ἐν τῇ ἐρήμῳ καὶ κηρύσσων βάπτισμα μετανοίας εἰς ἄφεσιν ἁμαρτιῶν", g: true, tall: true, diag:
-    "Ἰωάννης | ἐγένετο            subject | verb\n   [ὁ] βαπτίζων               participle → Ἰωάννης\n      ἐν τῇ ἐρήμῳ             where → βαπτίζων\n   καὶ                        joins the two participles\n   κηρύσσων                   participle → Ἰωάννης\n      βάπτισμα                direct object\n         μετανοίας            genitive (description)\n         εἰς ἄφεσιν           purpose\n            ἁμαρτιῶν          genitive (objective)" },
+[["ἱλαρὸν δότην *ἀγαπᾷ* ὁ θεός", "Gnomic present — a timeless truth. (2 Cor 9:7)", [["gnomic", "timeless", "universal"]], "A general truth about God, tied to no moment → gnomic."],
+ ["πολλάκις *πίπτει* εἰς τὸ πῦρ", "Iterative present — he often falls. (Matt 17:15)", [["iterative", "customary", "repeated", "repetitive"]], "πολλάκις, “often,” flags repetition → iterative."],
+ ["καὶ *ἔρχεται* πρὸς τοὺς μαθητάς", "Historical present — a past event told in the present. (Matt 26:40)", [["historical", "historic"]], "Present form in the middle of a past-tense story (Gethsemane) → historical."],
+ ["μετὰ τρεῖς ἡμέρας *ἐγείρομαι*", "Futuristic present — “I will rise.” (Matt 27:63)", [["futuristic", "future"]], "“After three days” points ahead, but the form is present → futuristic."],
+ ["ἔστη καὶ *περιεπάτει*", "Inceptive imperfect — he began to walk. (Acts 3:8)", [["inceptive", "ingressive", "began", "begin"]], "He stood (aorist), and then the walking STARTED → inceptive."],
+ ["ἐδίωκον τὴν ἐκκλησίαν τοῦ θεοῦ καὶ *ἐπόρθουν* αὐτήν", "Tendential imperfect — tried to destroy it. (Gal 1:13)", [["tendential", "conative", "tried", "attempt*"]], "Paul did not succeed in destroying the church → attempted, not completed → tendential."],
+ ["ἅγιοι *ἔσεσθε*, ὅτι ἐγὼ ἅγιός εἰμι", "Imperatival future — “you shall be holy.” (1 Pet 1:16)", [["imperatival", "imperative", "command"]], "A future that is really a command (quoting Leviticus) → imperatival."],
+ ["δι᾿ ὑμᾶς *ἐπτώχευσεν* πλούσιος ὤν", "Inceptive aorist — he became poor. (2 Cor 8:9)", [["inceptive", "ingressive", "became", "become"]], "He WAS rich; he ENTERED a new state, poverty → beginning of a state → inceptive."],
+ ["ἐγὼ γὰρ *ἔμαθον* ἐν οἷς εἰμι αὐτάρκης εἶναι", "Culminative aorist — I have (finally) learned. (Phil 4:11)", [["culminative", "culminate"]], "The end point of a long process — the learning arrived at → culminative."],
+ ["ἰδοὺ *ἦλθεν* κύριος ἐν ἁγίαις μυριάσιν αὐτοῦ", "Futuristic aorist — the coming is future, told as done. (Jude 14)", [["futuristic", "proleptic", "future"]], "The Lord's coming hasn't happened yet; the aorist makes it certain → futuristic."],
+ ["τὸν καλὸν ἀγῶνα *ἠγώνισμαι*", "Consummative perfect — stresses the finished action. (2 Tim 4:7)", [["consummative", "extensive", "completed", "complete"]], "Paul looks back on the fight he finished — focus on the completed ACTION → consummative."],
+ ["*ἀφέωνταί* σοι αἱ ἁμαρτίαι σου", "Intensive perfect — your sins ARE forgiven (the state). (Luke 5:20)", [["intensive", "resultative", "state"]], "Focus on the STATE now: the sins stand forgiven → intensive."],
+ ["*πορευθέντες* οὖν μαθητεύσατε πάντα τὰ ἔθνη", "Attendant circumstance — GO and make disciples. (Matt 28:19)", [["attendant", "circumstance"]], "Aorist participle before an aorist imperative → it borrows the command: “go and …”."],
+ ["ἦν γὰρ *διδάσκων* αὐτούς", "Periphrastic — ἦν + participle. (Mark 1:22)", [["periphrastic"]], "εἰμί + participle working as one verb → periphrastic."],
+ ["*ὁ πιστεύων* εἰς αὐτὸν οὐ κρίνεται", "Substantival — the one who believes. (John 3:18)", [["substantival", "substantive", "noun"]], "Article + participle, no noun for it to describe → it IS the noun → substantival."],
+ ["Ἰωσὴφ … δίκαιος *ὢν* καὶ μὴ θέλων αὐτὴν δειγματίσαι", "Adverbial — cause: because he was righteous. (Matt 1:19)", [["cause", "causal", "because"]], "Ask: why didn't he shame her? BECAUSE he was righteous → cause."],
+ ["νομικός τις ἀνέστη *ἐκπειράζων* αὐτόν", "Adverbial — purpose: stood up to test him. (Luke 10:25)", [["purpose", "in order"]], "Ask: why did he stand up? IN ORDER TO test him → purpose. A present participle after the main verb is a common purpose pattern."],
+ ["ὄνομα *αὐτῷ* Ἰωάννης (review)", "Dative of possession — his name. (John 1:6)", [["possession", "possessive"]], "“A name to him” = he has the name → possession."],
+ ["βάπτισμα *μετανοίας* (review)", "Genitive of description — a repentance baptism. (Mark 1:4)", [["description", "descriptive", "quality"]], "The genitive tells what KIND of baptism → description."],
+ ["*τεσσεράκοντα ἡμέρας* (review)", "Accusative of measure (extent of time) — for forty days. (Mark 1:13)", [["measure", "extent"]], "An accusative giving HOW LONG → measure / extent of time."]]
+  .forEach(([g, key, rub, clue], i) => add(4, { id: `4.${i + 1}`, g: u(g), q: "Classify the underlined word.", key, rub, clue }));
 
-  { h: "6. Chapter 10 Items (9 pts)" },
-  { q: "6.1 What is a participle? (3pts)", k: "A verbal adjective: like a verb it has tense (aspect) and voice and can take objects; like an adjective it has gender, case and number and can modify or stand in for a noun." },
-  { q: "6.2 What is an attendant circumstance participle? (3pts)", k: "A participle that tells an action alongside the main verb and takes on its mood — translate as a finite verb + “and” (πορευθέντες μαθητεύσατε, “go and make disciples”). Usually an aorist participle before an aorist main verb." },
-  { q: "6.3 What is a periphrastic participle? (3pts)", k: "An anarthrous participle with a form of εἰμί; the two together make one verb idea (ἦν διδάσκων, “he was teaching”)." },
+add(5, { id: "5", pts: 10, g: "ἐγένετο Ἰωάννης [ὁ] βαπτίζων ἐν τῇ ἐρήμῳ καὶ κηρύσσων βάπτισμα μετανοίας εἰς ἄφεσιν ἁμαρτιῶν", q: "Sentence diagram the following.", diag: true,
+  key: "Ἰωάννης | ἐγένετο            subject | verb\n   [ὁ] βαπτίζων               participle → Ἰωάννης\n      ἐν τῇ ἐρήμῳ             where → βαπτίζων\n   καὶ                        joins the two participles\n   κηρύσσων                   participle → Ἰωάννης\n      βάπτισμα                direct object\n         μετανοίας            genitive (description)\n         εἰς ἄφεσιν           purpose\n            ἁμαρτιῶν          genitive (objective)",
+  rub: [["ιωαννησ"], ["εγενετο"], ["βαπτιζων"], ["ερημω"], ["κηρυσσων"], ["βαπτισμα"], ["μετανοιασ"], ["αφεσιν"], ["αμαρτιων"], ["subject", "object", "participle"]],
+  clue: "One main verb (ἐγένετο), one subject (Ἰωάννης). The two participles hang under Ἰωάννης, joined by καί; everything else hangs under the participles. The auto-grade only checks that each word is placed and labelled — compare your structure with the key and correct the mark if needed." });
 
-  { h: "7. Further Classification (18 pts)" },
-  { p: "For each underlined verb (1) name the tense and aspect and (2) classify/categorize it:" },
-  { q: `<span class="g">${u("*Τελευτήσαντος* δὲ τοῦ Ἡρῴδου ἰδοὺ ἄγγελος κυρίου *φαίνεται* κατ᾽ ὄναρ τῷ Ἰωσὴφ ἐν Αἰγύπτῳ λέγων, Ἐγερθεὶς *παράλαβε* τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ *πορεύου* εἰς γῆν Ἰσραήλ· *τεθνήκασιν* γὰρ οἱ ζητοῦντες τὴν ψυχὴν τοῦ παιδίου. ὁ δὲ ἐγερθεὶς παρέλαβεν τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ *εἰσῆλθεν* εἰς γῆν Ἰσραήλ.")}</span> (Matt 2:19–21)`, tall: true,
-    k: "Τελευτήσαντος — aorist participle, perfective · genitive absolute (“when Herod had died”)\nφαίνεται — present, imperfective · historical present\nπαράλαβε — aorist imperative, perfective · specific command (one occasion)\nπορεύου — present imperative, imperfective · lexical determination (verbs of motion come in the present)\nτεθνήκασιν — perfect, stative · intensive perfect (they are dead now)\nεἰσῆλθεν — aorist, perfective · constative aorist" },
+add(6, { id: "6.1", pts: 3, q: "What is a participle?", key: "A verbal adjective: like a verb it has tense (aspect) and voice and can take objects; like an adjective it has gender, case and number and can modify or stand in for a noun.",
+  rub: [["verb*"], ["adjective*"], ["tense", "aspect", "voice", "object*"], ["gender", "case", "number", "noun*", "modif*"]], clue: "Two words carry it: VERBAL ADJECTIVE. Then one verb feature and one adjective feature." });
+add(6, { id: "6.2", pts: 3, q: "What is an attendant circumstance participle?", key: "A participle that tells an action alongside the main verb and takes on its mood — translate as a finite verb + “and” (πορευθέντες μαθητεύσατε, “go and make disciples”). Usually an aorist participle before an aorist main verb.",
+  rub: [["main verb", "leading verb", "finite verb", "main"], ["and", "alongside", "coordinate", "mood", "same"], ["aorist", "go", "πορευθεντεσ", "command", "imperative"]], clue: "Picture Matt 28:19: “GO and make disciples.” Aorist participle + aorist main verb, translated like a second main verb." });
+add(6, { id: "6.3", pts: 3, q: "What is a periphrastic participle?", key: "An anarthrous participle with a form of εἰμί; the two together make one verb idea (ἦν διδάσκων, “he was teaching”).",
+  rub: [["ειμι", "eimi", "to be", "be", "ην", "being"], ["participle", "ptc"], ["together", "one verb", "combine*", "finite", "form", "with"]], clue: "εἰμί + participle = one verb: ἦν διδάσκων, “he was teaching.”" });
 
-  { h: "Extra Credit (14 pts)" },
-  { q: "E.1 Describe the difference between telic and atelic verbs. (+2pts)", k: "Telic: built-in end point (performance, punctual) — prefer the aorist.\nAtelic: no built-in end point (stative, activity) — prefer the present/imperfect." },
-  { q: "E.2 What does the perfect tense normally emphasize: the action or the result? (+1pt)", k: "The result — the present state." },
-  { q: "E.3 What's the difference between an inceptive aorist and a culminative aorist? (+2pts)", k: "Inceptive: the beginning (“became, began to”). Culminative: the end/cessation (“finally”)." },
-  { q: "E.4 Give two reasons an author would use the historical present. (+2pts)", k: "Vividness · literary prominence (to highlight a part of the story)." },
-  { q: "E.5 What's the difference between the perfect and the pluperfect? (+2pts)", k: "Both stative. Perfect: the resulting state stands now. Pluperfect: it stood in the past (“had …”)." },
-  { q: "E.6 Classify the underlined word: <span class='g'><u>ἀποκριθεὶς</u> δὲ ὁ Πέτρος εἶπεν αὐτῷ</span> (+1pt)", k: "Redundant (pleonastic) participle." },
-  { q: "E.7 κοινωνία means…? (+1pt)", k: "fellowship, participation, sharing" },
-  { q: "E.8 List as many “other verbal participles” as you can. (+.5 each)", k: "Attendant circumstance · Periphrastic · Redundant · Imperatival · Indirect discourse · Complementary · Genitive absolute" },
-  { q: "E.9 Explain the Granville Sharp rule. (review, +1pt)", k: "One article + two singular, personal, non-proper nouns in the same case joined by καί → the same person." },
-  { q: "E.10 What is the difference between agency and means? (review, +2pts)", k: "Agency: a person does it. Means: an impersonal instrument is used." },
-];
-const tdk = (k) => `<div class="k">${k}</div>`;
-const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-let A = {}; try { A = JSON.parse(localStorage.getItem("sample-final:answers") || "{}"); } catch {}
-const saveA = () => { try { localStorage.setItem("sample-final:answers", JSON.stringify(A)); } catch {} };
-const auto = []; // [id, correct] for the questions that grade themselves
-let n = 0;
-const ta = (id, rows = 2, cls = "") => `<textarea class="fill ${cls}" data-id="${id}" rows="${rows}" placeholder="Your answer">${esc(A[id] || "")}</textarea>`;
-const circ = (id, val, label, extra = "") => `<button type="button" class="circ ${A[id] === val ? "on" : ""}" data-id="${id}" data-v="${esc(val)}" ${extra}>${label}</button>`;
-const html = [`<h1>GREK 6003: Final Exam — Practice</h1><div class="sub">Sample exam in the midterm's format · Ch. 6–10 with review</div><p class="tip">Type your answers and tap to circle. They save as you go. The key stays hidden until you tap “Finish & grade” at the end.</p>`];
-for (const x of EXAM) {
-  if (x.h) html.push(`<h2>${x.h}</h2>`);
-  else if (x.h3) {
-    html.push(`<h3>${x.h3}</h3>`);
-    if (x.table2) { let r = ""; for (let i = 0; i < x.table2.length; i += 2) r += `<tr>${[x.table2[i], x.table2[i + 1]].map(([g, k]) => { const id = "v" + n++; return `<td><span class="g">${g}</span><input class="fill" data-id="${id}" value="${esc(A[id] || "")}" placeholder="meaning" autocomplete="off">${tdk(k)}</td>`; }).join("")}</tr>`; html.push(`<table>${r}</table>`); }
-    if (x.match) html.push(`<table>${x.match.map(([g, d, num]) => { const id = "m" + n++; auto.push([id, num]); return `<tr><td class="g" data-mark="${id}">${g} <select class="fill" data-id="${id}"><option value="">#</option>${[1, 2, 3, 4, 5].map((k) => `<option ${A[id] == k ? "selected" : ""}>${k}</option>`).join("")}</select>${tdk("→ " + num)}</td><td>${d}</td></tr>`; }).join("")}</table>`);
-    if (x.tf) html.push(`<table>${x.tf.map(([st, k]) => { const id = "t" + n++; auto.push([id, k.split(" ")[0]]); return `<tr><td data-mark="${id}"><b class="g" style="font-size:17px">${st}</b>${tdk(k)}</td><td style="text-align:center;width:38%;white-space:nowrap">${circ(id, "TRUE", "TRUE")} or ${circ(id, "FALSE", "FALSE")}</td></tr>`; }).join("")}</table>`);
-    if (x.mc) html.push(`<div class="scroll"><table>${x.mc.map(([g, o, k]) => { const id = "c" + n++; auto.push([id, k]); return `<tr><td data-mark="${id}"><b class="g" style="font-size:17px">${g}</b>${tdk(k)}</td><td><div class="opts">${o.map((y) => circ(id, y, y)).join("")}</div></td></tr>`; }).join("")}</table></div>`);
-  } else if (x.p) html.push(`<p>${x.p}</p>`);
-  else { const id = "q" + n++; html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${ta(id, x.diag ? 9 : x.tall ? 6 : /^4\.\d/.test(x.q) ? 1 : 2, x.diag ? "mono" : "")}${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}</div>`); }
+const MATT = "*Τελευτήσαντος* δὲ τοῦ Ἡρῴδου ἰδοὺ ἄγγελος κυρίου *φαίνεται* κατ᾽ ὄναρ τῷ Ἰωσὴφ ἐν Αἰγύπτῳ λέγων, Ἐγερθεὶς *παράλαβε* τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ *πορεύου* εἰς γῆν Ἰσραήλ· *τεθνήκασιν* γὰρ οἱ ζητοῦντες τὴν ψυχὴν τοῦ παιδίου. ὁ δὲ ἐγερθεὶς παρέλαβεν τὸ παιδίον καὶ τὴν μητέρα αὐτοῦ καὶ *εἰσῆλθεν* εἰς γῆν Ἰσραήλ.";
+[["Τελευτήσαντος", "Aorist participle · perfective · genitive absolute (“when Herod had died”)", [["aorist"], ["perfective"], ["genitive absolute", "absolute"]], "Genitive participle + genitive noun (τοῦ Ἡρῴδου) at the start, not tied to the main clause → genitive absolute."],
+ ["φαίνεται", "Present · imperfective · historical present", [["present"], ["imperfective"], ["historical", "historic"]], "A present form inside a past narrative → historical present."],
+ ["παράλαβε", "Aorist imperative · perfective · specific command (one occasion)", [["aorist"], ["perfective"], ["specific", "occasion", "command", "imperative"]], "Aorist imperative = a command for one specific occasion (take the child now)."],
+ ["πορεύου", "Present imperative · imperfective · lexical determination (verbs of motion come in the present)", [["present"], ["imperfective"], ["motion", "lexical", "general"]], "Why present and not aorist? Verbs of motion are almost always present imperatives → lexical determination."],
+ ["τεθνήκασιν", "Perfect · stative · intensive perfect (they are dead now)", [["perfect"], ["stative"], ["intensive", "state", "result*"]], "The point is the present state — they are dead, so it's safe to go back → intensive."],
+ ["εἰσῆλθεν", "Aorist · perfective · constative (the entering told as a whole)", [["aorist"], ["perfective"], ["constative", "whole", "complete*", "simple"]], "Plain narrative aorist, the event as a whole → constative."]]
+  .forEach(([w, key, rub, clue], i) => add(7, { id: `7.${i + 1}`, pts: 3, w, g: u(MATT.replace(/\*/g, "").replace(w, `*${w}*`)), q: `${w}: tense · aspect · category`, key, rub, clue }));
+
+add(8, { id: "E.1", pts: 2, q: "Describe the difference between telic and atelic verbs.", key: "Telic: built-in end point (performance, punctual) — prefer the aorist.\nAtelic: no built-in end point (stative, activity) — prefer the present/imperfect.",
+  rub: [["telic"], ["atelic"], ["end", "ends", "endpoint", "bound*", "limit*", "termin*", "goal", "finish*"]], clue: "τέλος = end. Telic verbs have one built in." });
+add(8, { id: "E.2", q: "What does the perfect tense normally emphasize: the action or the result?", key: "The result — the present state.", rub: [["result*", "state"]], clue: "Footprint: you see what the step left, not the step." });
+add(8, { id: "E.3", pts: 2, q: "What's the difference between an inceptive aorist and a culminative aorist?", key: "Inceptive: the beginning (“became, began to”). Culminative: the end/cessation (“finally”).",
+  rub: [["begin*", "began", "start*", "onset", "became", "entr*"], ["end*", "cessation", "conclu*", "finish*", "final*", "stop*", "result*"]], clue: "Inceptive = the start line. Culminative = the finish line." });
+add(8, { id: "E.4", pts: 2, q: "Give two reasons an author would use the historical present.", key: "Vividness · literary prominence (to highlight a part of the story).", rub: [["vivid*", "lively", "dramatic"], ["prominen*", "highlight*", "emphas*", "new", "important", "spotlight*"]], clue: "It makes the scene vivid, and it makes a part stand out." });
+add(8, { id: "E.5", pts: 2, q: "What's the difference between the perfect and the pluperfect?", key: "Both stative. Perfect: the resulting state stands now. Pluperfect: it stood in the past (“had …”).", rub: [["now", "present"], ["past", "had", "before"]], clue: "Same footprint; the perfect sees it now, the pluperfect saw it then." });
+add(8, { id: "E.6", g: "<u>ἀποκριθεὶς</u> δὲ ὁ Πέτρος εἶπεν αὐτῷ", q: "Classify the underlined word.", key: "Redundant (pleonastic) participle.", rub: [["redundant", "pleonastic"]], clue: "“Answering, he said” — the participle adds nothing a single verb wouldn't." });
+add(8, { id: "E.7", g: "κοινωνία", q: "κοινωνία means…?", key: "fellowship, participation, sharing", rub: [["fellowship", "participation", "sharing", "share", "communion", "partnership", "common"]], clue: "Koine = common; κοινωνία = what we have in common: fellowship." });
+add(8, { id: "E.8", pts: 3.5, q: "List as many “other verbal participles” as you can. (+.5 each)", key: "Attendant circumstance · Periphrastic · Redundant · Imperatival · Indirect discourse · Complementary · Genitive absolute",
+  rub: [["attendant"], ["periphrastic"], ["redundant", "pleonastic"], ["imperatival", "imperative"], ["indirect"], ["complementary"], ["absolute"]], clue: "Seven of them: attendant · periphrastic · redundant · imperatival · indirect discourse · complementary · genitive absolute." });
+add(8, { id: "E.9", q: "Explain the Granville Sharp rule. (review)", key: "One article + two singular, personal, non-proper nouns in the same case joined by καί → the same person.", rub: [["article"], ["και", "kai", "and"], ["same", "one person"]], clue: "τοῦ μεγάλου θεοῦ καὶ σωτῆρος ἡμῶν — one article, two titles, one person." });
+add(8, { id: "E.10", pts: 2, q: "What is the difference between agency and means? (review)", key: "Agency: a person does it. Means: an impersonal instrument is used.", rub: [["person*", "personal", "who", "someone"], ["impersonal", "instrument*", "thing", "object", "tool", "what"]], clue: "Agency = WHO did it; means = WHAT it was done with." });
+
+// ── Grading ────────────────────────────────────────────────────────────
+const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯͅ]/g, "").replace(/ς/g, "σ").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+const lev1 = (a, b) => {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1;
+};
+function has(ans, term) {
+  const star = term.endsWith("*"), t = norm(term.replace("*", ""));
+  const n = norm(ans); if (!t || !n) return false;
+  if (t.includes(" ")) return (" " + n + " ").includes(" " + t);
+  return n.split(" ").some((w) => w === t || w === t + "s" || (star && w.startsWith(t)) || (t.length >= 6 && lev1(w, t)));
 }
-html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div>${ta("q-last", 1)}</div>
-<div id="score"></div><button type="button" class="big" id="keyBtn">Finish & grade</button><p class="keyonly tip" style="margin-top:8px"><a href="print/Practice_Final_Answer_Key.pdf" target="_blank" rel="noopener">Answer key as a PDF</a></p>`);
-const paper = document.getElementById("paper");
-paper.innerHTML = html.join("");
+const round = (x) => Math.round(x * 2) / 2;
+function grade(it) {
+  const ans = A[it.id] || "", o = A["o:" + it.id];
+  let got, found = null;
+  if (it.type === "match" || it.type === "tf" || it.type === "mc") got = String(ans) === String(it.key) ? it.pts : 0;
+  else {
+    found = it.rub.map((alts) => alts.some((t) => has(ans, t)));
+    got = round(it.pts * Math.min(1, found.filter(Boolean).length / (it.need || it.rub.length)));
+  }
+  if (o === "full") got = it.pts; else if (o === "zero") got = 0;
+  return { got, max: it.pts, found, ans, over: o };
+}
+function totals() {
+  const by = {}; let got = 0, max = 0, ec = 0;
+  for (const it of ITEMS) {
+    const r = grade(it), b = (by[it.part] ??= { got: 0, max: 0 });
+    b.got += r.got; b.max += r.max;
+    if (it.part === 8) ec += r.got; else { got += r.got; max += r.max; }
+  }
+  return { by, got: round(got), max, ec: round(ec) };
+}
+
+// ── The paper ─────────────────────────────────────────────────────────
+const KEY = "sample-final:v2";
+let A = {}; try { A = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
+const saveA = () => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch {} };
+const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const badge = (it) => `<span class="badge" data-badge="${it.id}"></span>`;
+const kb = (t, cls = "") => `<div class="k ${cls}">${esc(t)}</div>`;
+const circ = (id, val) => `<button type="button" class="circ ${A[id] === val ? "on" : ""}" data-id="${id}" data-v="${esc(val)}">${esc(val)}</button>`;
+const ta = (id, rows, cls = "") => `<textarea class="fill ${cls}" data-id="${id}" rows="${rows}" placeholder="Your answer">${esc(A[id])}</textarea>`;
+const ptsLabel = (n) => `<span class="sans" style="color:var(--mute);font-size:13px">(${n}pt${n === 1 ? "" : "s"})</span>`;
+function paper() {
+  const h = [`<h1>GREK 6003: Final Exam — Practice</h1><div class="sub">Sample exam in the midterm's format · Ch. 6–10 with review</div>
+    <p class="tip preonly">Type your answers and tap to circle. They save as you go. Everything is graded when you tap “Finish & grade” at the end.</p><div id="sumTop"></div>`];
+  const of = (p) => ITEMS.filter((x) => x.part === p);
+  const head = (p) => h.push(`<h2>${p === 8 ? "" : p + ". "}${PARTS[p].name} (${p === 8 ? ITEMS.filter((x) => x.part === 8).reduce((s, x) => s + x.pts, 0) : PARTS[p].pts} pts${p <= 2 ? " total" : ""})</h2>`);
+  head(1);
+  const v = of(1), w = v.filter((x) => x.type === "vocab");
+  h.push(`<h3>1.1 Write the correct meaning next to the vocab word</h3><table>`);
+  for (let i = 0; i < w.length; i += 2) h.push(`<tr>${[w[i], w[i + 1]].map((it) => `<td>${badge(it)}<span class="g">${it.g}</span><input class="fill" data-id="${it.id}" value="${esc(A[it.id])}" placeholder="meaning" autocomplete="off" autocapitalize="off">${kb(it.key)}</td>`).join("")}</tr>`);
+  h.push(`</table><h3>1.2 Matching</h3><table>`);
+  v.filter((x) => x.type === "match").forEach((it, i) => h.push(`<tr><td>${badge(it)}<span class="g">${it.g}</span> <select class="fill" data-id="${it.id}"><option value="">#</option>${[1, 2, 3, 4, 5].map((n) => `<option ${A[it.id] == n ? "selected" : ""}>${n}</option>`).join("")}</select>${kb("→ " + it.key)}</td><td>${MATCH_OPTS[i]}</td></tr>`));
+  h.push(`</table><h3>1.3 True or False: Circle the correct answer</h3><table>`);
+  v.filter((x) => x.type === "tf").forEach((it) => h.push(`<tr><td>${badge(it)}<b class="g" style="font-size:17px">${it.g}</b>${kb(it.key + (it.note ? " — " + it.note : ""))}</td><td style="text-align:center;width:38%;white-space:nowrap">${circ(it.id, "TRUE")} or ${circ(it.id, "FALSE")}</td></tr>`));
+  h.push(`</table><h3>1.4 Multiple Choice: Circle the correct answer</h3><table>`);
+  v.filter((x) => x.type === "mc").forEach((it) => h.push(`<tr><td>${badge(it)}<b class="g" style="font-size:17px">${it.g}</b>${kb(it.key)}</td><td><div class="opts">${it.opts.map((o) => circ(it.id, o)).join("")}</div></td></tr>`));
+  h.push(`</table>`);
+  for (const p of [2, 3, 4, 5, 6, 7, 8]) {
+    head(p);
+    if (p === 4) h.push(`<p>Classify all the underlined words</p>`);
+    if (p === 7) h.push(`<p>For each underlined verb (1) name the tense and aspect and (2) classify/categorize it:</p><p class="g">${u(MATT)} (Matt 2:19–21)</p>`);
+    for (const it of of(p)) {
+      let label;
+      if (p === 7) label = `${it.id} <span class="g">${it.w}</span>`;
+      else if (it.q === "Parse.") label = `${it.id} Parse <span class="g">${it.g}</span>`;
+      else if (it.q === "Translate." || p === 4) label = `${it.id} <span class="g">${it.g}</span>`;
+      else label = `${it.id} ${esc(it.q)}${it.g && !it.diag ? ` <span class="g">${it.g}</span>` : ""}${it.diag ? `<br><span class="g">${it.g}</span>` : ""}`;
+      const rows = it.diag ? 9 : p === 3 && it.pts > 5 ? 4 : p === 4 || p === 7 ? 1 : 2;
+      h.push(`<div class="q">${badge(it)}<div>${label} ${ptsLabel(it.pts)}</div>${ta(it.id, rows, it.diag ? "mono" : "")}${kb(it.key, it.diag ? "diag" : "")}</div>`);
+    }
+  }
+  h.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div>${ta("E.11", 1)}</div><div id="sumBottom"></div>
+    <button type="button" class="big preonly" id="finish">Finish & grade</button>
+    <button type="button" class="big keyonly" id="walkBtn">Walk me through it</button>
+    <button type="button" class="big alt keyonly" id="unfinish">Back to the test</button>
+    <p class="keyonly tip" style="margin-top:10px"><a href="print/Practice_Final_Answer_Key.pdf" target="_blank" rel="noopener">Answer key as a PDF</a></p>`);
+  return h.join("");
+}
+const $ = (id) => document.getElementById(id);
+const P = $("paper");
+P.innerHTML = paper();
 const grow = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
-paper.querySelectorAll("textarea").forEach(grow);
-paper.addEventListener("input", (e) => { const f = e.target.closest(".fill"); if (!f) return; A[f.dataset.id] = f.value; saveA(); if (f.tagName === "TEXTAREA") grow(f); });
-paper.addEventListener("click", (e) => {
+P.querySelectorAll("textarea").forEach(grow);
+P.addEventListener("input", (e) => { const f = e.target.closest(".fill"); if (!f) return; A[f.dataset.id] = f.value; saveA(); if (f.tagName === "TEXTAREA") grow(f); });
+P.addEventListener("click", (e) => {
   const b = e.target.closest(".circ"); if (!b) return;
   const id = b.dataset.id; A[id] = A[id] === b.dataset.v ? "" : b.dataset.v; saveA();
-  paper.querySelectorAll(`.circ[data-id="${id}"]`).forEach((c) => c.classList.toggle("on", A[id] === c.dataset.v));
-  if (document.body.classList.contains("key")) mark();
+  P.querySelectorAll(`.circ[data-id="${id}"]`).forEach((c) => c.classList.toggle("on", A[id] === c.dataset.v));
 });
-function mark() {
-  let r = 0;
-  for (const [id, want] of auto) {
-    const ok = String(A[id] || "") === String(want); if (ok) r++;
-    paper.querySelector(`[data-mark="${id}"]`).dataset.ok = ok ? "y" : "n";
-  }
-  document.getElementById("score").innerHTML = `<div class="k" style="display:block;font-size:16px">Auto-graded (matching, true/false, multiple choice): <b>${r} / ${auto.length}</b>.<br>For everything else, compare your answer with the key under it.</div>`;
+function summary() {
+  const t = totals();
+  const rows = Object.entries(t.by).map(([p, b]) => `<div class="row"><span>${p === "8" ? "" : p + ". "}${PARTS[p].name}</span><b>${round(b.got)} / ${b.max}</b></div>`).join("");
+  return `<div class="summary"><div class="tot">${t.got} / ${t.max} · ${Math.round((t.got / t.max) * 100)}%</div>
+    <div style="color:var(--mute);margin-bottom:6px">+ ${t.ec} extra credit · graded automatically — fix any mark in the walkthrough</div>${rows}</div>`;
 }
-const btn = document.getElementById("keyBtn");
-const setGraded = (on) => {
+function showGrades() {
+  for (const it of ITEMS) {
+    const r = grade(it), el = P.querySelector(`[data-badge="${CSS.escape(it.id)}"]`); if (!el) continue;
+    el.textContent = `${r.got}/${r.max}`; el.className = "badge " + (r.got >= r.max ? "full" : r.got > 0 ? "some" : "none");
+  }
+  $("sumTop").innerHTML = $("sumBottom").innerHTML = summary();
+}
+function setGraded(on) {
   document.body.classList.toggle("key", on);
-  btn.textContent = on ? "Back to the test (hide key)" : "Finish & grade";
-  if (on) mark(); else document.getElementById("score").innerHTML = "";
-};
-btn.onclick = () => {
-  const on = !document.body.classList.contains("key");
-  if (on && !confirm("Finish the test and see the answer key?")) return;
-  setGraded(on); try { localStorage.setItem("sample-final:graded", on ? "1" : ""); } catch {}
-  if (on) document.getElementById("score").scrollIntoView({ behavior: "smooth", block: "center" });
-};
-try { if (localStorage.getItem("sample-final:graded")) setGraded(true); } catch {}
-document.getElementById("clearBtn").onclick = () => { if (confirm("Clear all your answers and start over?")) { A = {}; saveA(); try { localStorage.removeItem("sample-final:graded"); } catch {} location.reload(); } };
+  try { localStorage.setItem(KEY + ":graded", on ? "1" : ""); } catch {}
+  if (on) showGrades(); else $("sumTop").innerHTML = $("sumBottom").innerHTML = "";
+}
+$("finish").onclick = () => { if (confirm("Finish the test and grade it?")) { setGraded(true); openWalk(); } };
+$("unfinish").onclick = () => setGraded(false);
+$("walkBtn").onclick = () => openWalk();
+$("clearBtn").onclick = () => { if (confirm("Clear all your answers and start over?")) { A = {}; saveA(); try { localStorage.removeItem(KEY + ":graded"); } catch {} location.reload(); } };
+try { if (localStorage.getItem(KEY + ":graded")) setGraded(true); } catch {}
+
+// ── Walkthrough: a summary, then each part (score + how to approach it), then its questions ──
+let steps = [], at = 0, onlyMissed = false;
+function buildSteps() {
+  steps = [{ start: true }];
+  for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const items = ITEMS.filter((x) => x.part === p && (!onlyMissed || grade(x).got < x.pts));
+    if (!items.length) continue;
+    steps.push({ intro: p }); items.forEach((it) => steps.push({ it }));
+  }
+  steps.push({ end: true });
+}
+function openWalk() { buildSteps(); at = 0; $("walk").classList.add("on"); document.body.style.overflow = "hidden"; walk(); }
+function closeWalk() { $("walk").classList.remove("on"); document.body.style.overflow = ""; showGrades(); }
+function weakest() { const t = totals(); return Object.entries(t.by).filter(([p]) => p !== "8").sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max)[0]; }
+function walk() {
+  const s = steps[at], W = $("walk");
+  const top = `<div class="wtop"><button id="wClose">✕ Close</button><span class="grow">${at + 1} / ${steps.length}</span>
+    <button id="wMissed">${onlyMissed ? "Show all" : "Only missed"}</button></div><div class="wbar"><i style="width:${((at + 1) / steps.length) * 100}%"></i></div>`;
+  let body;
+  if (s.start || s.end) {
+    const wk = weakest();
+    body = `<div class="wcard"><div class="wtag">${s.start ? "Your grade" : "Done"}</div>${summary().replace('class="summary"', 'class="summary" style="border:0;padding:0;margin:4px 0"')}
+      <div class="wbox how"><b class="l">${s.start ? "How this works" : "Next"}</b>${s.start
+        ? "Each part starts with its score and how to approach it. Then each question: your answer, the answer, and how to spot it. If the auto-grade got one wrong, fix it with Mark right / Mark wrong. Tap “Only missed” to skip what you got."
+        : `Spend your next session on Part ${wk[0]} · ${PARTS[wk[0]].name} (${round(wk[1].got)} / ${wk[1].max}). Then retake it: Clear → fill it in again.`}</div></div>`;
+  } else if (s.intro) {
+    const p = s.intro, b = totals().by[p];
+    body = `<div class="wcard"><div class="wtag">Part ${p === 8 ? "EC" : p}</div><h2 style="margin:4px 0 2px">${PARTS[p].name}</h2>
+      <div class="score">${round(b.got)} / ${b.max}</div>
+      <div class="wbox how"><b class="l">How to approach this part</b>${PARTS[p].how.split("\n").map((x) => `<div class="step">• ${esc(x)}</div>`).join("")}</div></div>`;
+  } else {
+    const it = s.it, r = grade(it);
+    const mine = it.type === "match" ? (r.ans ? "#" + r.ans : "") : r.ans;
+    const chips = r.found && it.type !== "vocab" ? `<div class="chipz">${it.rub.map((alts, i) => `<span class="${r.found[i] ? "y" : "n"}">${r.found[i] ? "✓" : "✗"} ${esc(alts[0].replace("*", ""))}</span>`).join("")}</div>
+      ${it.need && it.need < it.rub.length ? `<div style="font-size:13px;color:var(--mute);margin-top:4px">Any ${it.need} of these earn full marks.</div>` : ""}` : "";
+    const prompt = it.type === "match" ? "Match: " + MATCH_OPTS.join(" · ") : it.type === "vocab" ? "Write the meaning." : it.type === "tf" ? "True or false?" : it.type === "mc" ? "Circle: " + it.opts.join(" · ") : it.part === 7 ? "Tense · aspect · category of the underlined verb." : it.q;
+    const col = r.got >= r.max ? "ok" : r.got > 0 ? "part" : "bad";
+    body = `<div class="wcard"><div class="wtag">${it.id} · ${PARTS[it.part].name}</div><div class="wq">${esc(prompt)}</div>${it.g ? `<div class="g">${it.g}</div>` : ""}
+      <div class="score" style="color:var(--${col})">${r.got} / ${r.max}${r.over ? ' <span style="font-size:13px;color:var(--mute);font-weight:400">(changed by you)</span>' : ""}</div>
+      <div class="wbox mine"><b class="l">Your answer</b>${mine ? esc(mine) : "<i>(blank)</i>"}${chips}</div>
+      <div class="wbox ${it.diag ? "diag" : ""}"><b class="l">Answer</b>${esc(it.key)}</div>
+      ${it.note ? `<div class="wbox how"><b class="l">Why</b>${esc(it.note)}</div>` : ""}
+      ${it.clue ? `<div class="wbox how"><b class="l">How to spot it</b>${esc(it.clue)}</div>` : ""}
+      ${r.found ? `<div class="ovr"><button data-o="zero" class="${r.over === "zero" ? "on" : ""}">Mark wrong</button><button data-o="" class="${!r.over ? "on" : ""}">Auto</button><button data-o="full" class="${r.over === "full" ? "on" : ""}">Mark right</button></div>` : ""}</div>`;
+  }
+  W.innerHTML = top + body + `<div class="wnav"><button id="wPrev" ${at ? "" : "disabled"}>← Back</button><button class="go" id="wNext">${s.end ? "Close" : "Next →"}</button></div>`;
+  $("wClose").onclick = closeWalk;
+  $("wMissed").onclick = () => { onlyMissed = !onlyMissed; buildSteps(); at = 0; walk(); };
+  $("wPrev").onclick = () => { if (at) { at--; walk(); W.scrollTop = 0; } };
+  $("wNext").onclick = () => { if (s.end) return closeWalk(); at++; walk(); W.scrollTop = 0; };
+  W.querySelectorAll(".ovr button").forEach((b) => (b.onclick = () => { const id = "o:" + s.it.id; if (b.dataset.o) A[id] = b.dataset.o; else delete A[id]; saveA(); walk(); }));
+}
 </script>
 <script>
-// Offline + home-screen install. When a new version takes over, reload once so it shows.
 if ("serviceWorker" in navigator) {
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !done) { done = true; location.reload(); } });
