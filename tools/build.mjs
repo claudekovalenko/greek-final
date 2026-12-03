@@ -42,10 +42,11 @@ cats.push(
 
 // ── Classification (underlined word → category) ──
 const classify = [];
+const { TR, plainGreek } = await import('./translations.mjs');
 for (const c of J.cards) for (const e of c.examples || []) {
   if (!/\*[^*]+\*/.test(e.greek) || e.ref === 'The paradigm') continue;
   const ch = chOf(c);
-  classify.push({ g: e.greek.replace(/\*([^*]+)\*/g, '<u>$1</u>') + (e.ref ? ` (${e.ref})` : ''), a: `${c.name} — ${c.oneLine}`, note: [e.english?.replace(/\*/g, ''), e.note].filter(Boolean).join(' · '), recent: isNew(ch), ch, set: c.set });
+  classify.push({ g: e.greek.replace(/\*([^*]+)\*/g, '<u>$1</u>') + (e.ref ? ` (${e.ref})` : ''), a: `${c.name} — ${c.oneLine}`, note: [e.english?.replace(/\*/g, ''), e.note].filter(Boolean).join(' · '), tr: e.english?.replace(/\*/g, ''), recent: isNew(ch), ch, set: c.set });
 }
 const PTC = [
   ['καὶ νηστεύσας ἡμέρας τεσσεράκοντα … ὕστερον <u>ἐπείνασεν</u>', null],
@@ -67,8 +68,9 @@ const PTC = [
   ['πόθεν οὖν ἔχεις τὸ ὕδωρ τὸ <u>ζῶν</u>; (John 4:11)', 'Attributive — “the LIVING water.”'],
   ['<u>ὁ πιστεύων</u> εἰς αὐτὸν οὐ κρίνεται (John 3:18)', 'Substantival — “THE ONE WHO BELIEVES in him.”'],
 ].filter(([, a]) => a);
-for (const [g, a] of PTC) classify.push({ g, a, recent: true, ch: 10, set: 'participle' });
-for (const c of QUIZ) if (/Classify|Aspect/.test(c.sec) || /^2\.4[a-f]$/.test(c.n)) classify.push({ g: c.g, p: c.p, a: c.a, note: c.note, recent: RECENT(c.src), from: c.src });
+for (const [g, a] of PTC) classify.push({ g, a, tr: TR[plainGreek(g)], recent: true, ch: 10, set: 'participle' });
+for (const c of QUIZ) if (/Classify|Aspect/.test(c.sec) || /^2\.4[a-f]$/.test(c.n)) classify.push({ g: c.g, p: c.p, a: c.a, note: c.note, tr: TR[plainGreek(c.g)], recent: RECENT(c.src), from: c.src });
+const noTr = classify.filter((x) => !x.tr); if (noTr.length) console.warn('classify without a translation:', noTr.map((x) => plainGreek(x.g)));
 
 // ── Passages: parsing, translation, verb aspect ──
 const ASPECT = { pres: 'imperfective', impf: 'imperfective', aor: 'perfective', perf: 'stative', plpf: 'stative', fut: 'future (aspect debated)' };

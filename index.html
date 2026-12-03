@@ -320,6 +320,9 @@ function check(c, typed) {
   const score = Math.min(1, found.filter(Boolean).length / r.need);
   return { ...r, found, score };
 }
+const plainG = (g) => String(g || "").replace(/<\/?u>|\*/g, "").replace(/\s*\([^()]*\d[^()]*\)\s*$/, "").trim();
+const TRMAP = {}; for (const x of BANK.classify) if (x.tr) { TRMAP[plainG(x.g)] = x.tr; TRMAP[x.g] = x.tr; }
+const trOf = (c) => c.tr || (c.g && (TRMAP[c.g] || TRMAP[plainG(c.g)])) || "";
 function hintFor(c) {
   const k = kind(c), a = c.a || "";
   const initials = (t) => t.replace(/[A-Za-z]+/g, (w) => w.length < 3 ? w : w[0] + "…");
@@ -327,7 +330,7 @@ function hintFor(c) {
     const set = c.set ? BANK.classify.filter((x) => x.set === c.set) : [];
     const names = shuffle([...new Set([head(a), ...set.map((x) => head(x.a))])]).slice(0, 8);
     if (!names.includes(head(a))) names[0] = head(a);
-    return names.length > 1 ? { t: "It's one of these", picks: shuffle(names) } : { t: "Approach", body: HOW[4] };
+    return names.length > 1 ? { t: "It's one of these", picks: shuffle(names), tr: trOf(c) } : { t: "Approach", body: HOW[4], tr: trOf(c) };
   }
   if (k === "list") return { t: "Mnemonic + first letters", body: (c.note ? c.note + "\n" : "") + initials(a) };
   if (k === "vocab") { const plain = (c.g || "").replace(/<[^>]+>/g, ""); const h = window.HOOKS && (HOOKS[c.g] || HOOKS[plain]);
@@ -360,7 +363,7 @@ function render() {
     html += `<div class="opts">${c.opts.map((o) => `<button class="opt ${picked == null ? "" : o === c.a ? "right" : o === picked ? "wrong" : ""}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else html += `<textarea id="try" placeholder="Type your answer — it gets checked"></textarea>`;
   if (!shown) {
-    if (window._hint) { const h = hintFor(c); html += `<div class="hintbox"><b>${esc(h.t)}</b>${h.picks ? h.picks.map((x) => `<span class="pick">${esc(x)}</span>`).join("") : esc(h.body)}</div>`; }
+    if (window._hint) { const h = hintFor(c); html += `<div class="hintbox"><b>${esc(h.t)}</b>${h.picks ? h.picks.map((x) => `<span class="pick">${esc(x)}</span>`).join("") : esc(h.body)}${h.tr ? `<b style="margin-top:8px">Translation</b>${esc(h.tr)}` : ""}</div>`; }
     if (!c.opts && !c.match && !window._hint) html += `<button class="btn soft" id="hintBtn">💡 Hint (try first!)</button>`;
     if (!c.opts) html += `<button class="btn primary" id="reveal">${c.match ? "Check" : "Show answer"}</button>`;
     html += `</div>`;
@@ -372,6 +375,7 @@ function render() {
       ${ck.groups.length > 1 && !ck.rough ? `<div class="chipz">${ck.groups.map((g, i) => `<span class="${ck.found[i] ? "y" : "n"}">${ck.found[i] ? "✓" : "✗"} ${esc(g[0])}</span>`).join("")}</div>` : ""}</div>`;
     else if (!c.opts && !c.match && pos < deck.length) html += `<div class="note">Tip: type an answer first — it gets checked, and recalling beats reading.</div>`;
     html += `<div class="ans"><b>Answer</b><div class="key">${esc(c.a)}</div>`;
+    if (trOf(c) && kind(c) !== "translate") html += `<div class="hook" style="background:var(--soft)"><b>Translation</b>${esc(trOf(c))}</div>`;
     if (isQuiz(c) && c.mine !== undefined) {
       const mark = c.ok === true ? "✓" : c.ok === "part" ? "½" : "✗";
       html += `<div class="mine ${c.ok}"><b>On the quiz you wrote ${mark}</b>${c.mine ? esc(c.mine) : "<i>(left blank)</i>"}</div>`;
@@ -379,7 +383,8 @@ function render() {
     const plain = (c.g || "").replace(/<[^>]+>/g, "");
     const hook = window.HOOKS && (HOOKS[c.g] || HOOKS[plain]);
     if (hook) html += `<div class="hook"><b>Memory hook</b>${esc(hook.icon)} ${esc(hook.mn)}</div>`;
-    if (c.note) html += `<div class="note">${esc(c.note)}</div>`;
+    const nt = trOf(c) && c.note && c.note.startsWith(trOf(c)) ? c.note.slice(trOf(c).length).replace(/^ · /, "") : c.note;
+    if (nt) html += `<div class="note">${esc(nt)}</div>`;
     html += `</div>`;
     const auto = c.opts || c.match;
     html += auto ? `<button class="btn primary" id="next">Next</button></div>`
