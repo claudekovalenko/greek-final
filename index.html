@@ -67,6 +67,18 @@ textarea { width: 100%; min-height: 56px; border: 1px solid var(--line); border-
 .mine.part { border-left: 4px solid var(--part); }
 .mine.true { border-left: 4px solid var(--ok); }
 .hook { border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 15px; background: color-mix(in srgb, var(--accent) 10%, var(--soft)); }
+.how { border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; font-size: 14px; background: color-mix(in srgb, var(--part) 12%, var(--soft)); }
+.how summary { font-weight: 700; cursor: pointer; } .how div { margin-top: 4px; }
+.hintbox { border-radius: 10px; padding: 8px 10px; margin-top: 10px; font-size: 15px; background: color-mix(in srgb, var(--part) 14%, var(--soft)); white-space: pre-line; }
+.hintbox b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
+.hintbox .pick { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; margin: 3px 3px 0 0; font-size: 14px; background: var(--card); }
+.soft { background: var(--soft); color: var(--ink); margin-top: 8px; }
+.check { border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 15px; background: var(--soft); border-left: 4px solid var(--mute); }
+.check.y { border-color: var(--ok); } .check.h { border-color: var(--part); } .check.n { border-color: var(--bad); }
+.chipz { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.chipz span { font-size: 13px; padding: 2px 8px; border-radius: 999px; border: 1.5px solid; }
+.chipz .y { border-color: var(--ok); color: var(--ok); } .chipz .n { border-color: var(--bad); color: var(--bad); }
+.grade .btn.suggest { outline: 3px solid var(--ink); outline-offset: 2px; }
 .note { color: var(--mute); font-size: 14px; margin-top: 8px; }
 .bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
@@ -214,7 +226,7 @@ function build() {
       }
     }
   }
-  window._finished = false;
+  window._finished = false; window._retry = false; window._hint = false;
   deck = cards; pos = 0; right = 0; shown = false; streak = 0; picked = null; log = [];
   render();
 }
@@ -230,7 +242,7 @@ function chips() {
 }
 function finish(st, total) {
   const pct = Math.round((right / total) * 100);
-  const exam = S.mode === "final" && !S.wrongHere;
+  const exam = S.mode === "final" && !S.wrongHere && !window._retry;
   if (!window._finished) {
     window._finished = true; Sound.play("finish", pct);
     if (exam) { history.push(pct); store.set("history", history); chips(); }
@@ -245,10 +257,85 @@ function finish(st, total) {
   const owed = Object.values(missCards).filter((c) => misses[c.id]).length;
   st.innerHTML = `<div class="card done"><div class="big">${pct}%</div><p>${right} of ${total} right.</p>${parts}
     ${missed.length ? `<div class="review"><b>Missed this time</b>${missed.map((x) => `<div><span class="tag">${esc(label(x.c))}${x.c.n != null ? " #" + x.c.n : ""}</span><br>${x.c.g ? `<span class="greek" style="font-size:17px">${x.c.g}</span><br>` : esc(x.c.p) + "<br>"}→ ${esc(x.c.a).replace(/\n/g, "<br>")}</div>`).join("")}</div>` : ""}
+    ${missed.length ? `<button class="btn primary" id="retryNow">Fix the ${missed.length} I just missed — now, until right</button>` : ""}
     ${S.mode === "final" && owed ? `<button class="btn primary" id="drillMisses">Drill the ${owed} I keep missing</button>` : ""}
     <button class="btn primary" id="again">${S.mode === "final" ? "New practice final" : "Go again"}</button></div>`;
   $("again").onclick = () => { S.wrongHere = false; save(); build(); };
+  if ($("retryNow")) $("retryNow").onclick = () => {
+    const again = shuffle([...new Set(missed.map((x) => x.c))]);
+    window._finished = false; window._retry = true; deck = again; pos = 0; right = 0; shown = false; streak = 0; picked = null; log = []; window._hint = false;
+    render(); window.scrollTo({ top: 0 });
+  };
   if ($("drillMisses")) $("drillMisses").onclick = () => { S.wrongHere = true; save(); build(); };
+}
+
+// ── Learning aids: how to approach each part, a hint before the answer, and a check of what you typed ──
+const HOW = {
+  1: "Rule options out by part of speech — verbs are glossed “I …”, nouns aren't. Say the meaning BEFORE looking at the choices.",
+  2: "Use the mnemonic for each list. The hint shows it plus the first letters.",
+  3: "Translate: main verb → its subject → its objects → hang the rest on those.\nParse a verb: tense · voice · mood · person · number · lexical form.\nParse a participle: tense · voice · participle · case · number · gender · lexical form.",
+  4: "Verb: tense-form → aspect → a clue in the context (often = iterative; a past story in the present = historical; a time word pointing ahead = futuristic).\nParticiple: article, no noun → substantival; with εἰμί → periphrastic; genitive noun + participle → genitive absolute; aorist ptc before an aorist command → attendant circumstance; else adverbial — when? how? why? if? although? in order to?\nNoun: name the case first, then the use.",
+  5: "Main verb and subject on the base line, then the object; everything else hangs under the word it describes.",
+  6: "Say WHAT it is in one line, then give a Greek example.",
+  7: "Tense-form → aspect: present/imperfect = imperfective · aorist = perfective · perfect/pluperfect = stative. Then: finite (has a person) or not (participle, infinitive)?",
+  8: "No penalty — always write something.",
+};
+const STOP = new Set("the a an of to in and or with is it its as by for from on that this be are was were what which who whom his her him their them your you our its not but into than then when also one two any some has have had will would can".split(" "));
+const norm = (t) => String(t || "").replace(/<[^>]+>/g, " ").normalize("NFD").replace(/[̀-ͯͅ]/g, "").replace(/ς/g, "σ").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+const lev1 = (a, b) => {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1;
+};
+const ALIAS = { "3rd": ["third", "3"], "2nd": ["second", "2"], "1st": ["first", "1"], singular: ["sg"], plural: ["pl"], participle: ["ptc", "ptcp"], "middle/passive": ["middle", "passive", "mp"] };
+function hit(words, t) {
+  return words.some((w) => w === t || w === t + "s" || t === w + "s" || (w.length >= 3 && t.startsWith(w)) || (t.length >= 5 && w.startsWith(t)) || (t.length >= 6 && lev1(w, t)));
+}
+const sig = (txt) => { const all = norm(txt).split(" ").filter(Boolean), w = all.filter((x) => x.length > 2 && !STOP.has(x)); return w.length ? w : all; };
+const GENERIC = ["genitive", "dative", "accusative", "nominative", "vocative", "article", "present", "imperfect", "future", "aorist", "perfect", "pluperfect", "participle"];
+const head = (a) => a.split(/ — |\n| \(/)[0];
+const kind = (c) => c.match || c.opts ? "auto" : c.part === 1 || /means…$|^Write the meaning/.test(c.p) ? "vocab" : c.part === 2 || /name them|uses|categories|List/.test(c.p) && / · /.test(c.a) ? "list"
+  : c.part === 3 && /^Parse/.test(c.p) || /^Parse/.test(c.p) ? "parse" : c.part === 7 || / → .*aspect/.test(c.a) ? "further"
+  : c.part === 4 || /^Classify/.test(c.p) ? "classify" : c.part === 3 || /^Translate/.test(c.p) ? "translate" : "text";
+// Groups of accepted words; each group found counts. need = groups required for full marks.
+function rubric(c) {
+  const a = c.a || "", k = kind(c);
+  if (k === "vocab") return { groups: [a.split(/[,;]/).flatMap((m) => sig(m.replace(/^I /, "")))], need: 1 };
+  if (k === "list") { const items = a.replace(/^.*?:/gm, "").split(/·|\n/).map((x) => sig(x)).filter((x) => x.length); return { groups: items.map((x) => [x.find((w) => w.length > 4) || x[0]]), need: items.length }; }
+  if (k === "parse") { const g = norm(head(a).replace(/[\/]/g, " / ")).split(" ").filter((w) => w.length > 1 || /\d/.test(w)); const raw = head(a).split(" ");
+    const groups = raw.map((r) => ALIAS[r] ? [norm(r), ...ALIAS[r]].flatMap((x) => norm(x).split(" ")) : [norm(r)]).filter((x) => x[0]);
+    const lex = (a.match(/from (\S+)/) || [])[1]; if (lex) groups.push([norm(lex), ...sig((a.match(/“([^”]+)”/) || [])[1] || "")]);
+    return { groups, need: groups.length }; }
+  if (k === "further") { const g = a.replace(/aspect|\(.*?\)/g, "").split(/→|·/).map((x) => sig(x)).filter((x) => x.length); return { groups: g.map((x) => [x[0]]), need: g.length }; }
+  if (k === "classify") { const all = sig(head(a)), g = all.filter((w) => !GENERIC.includes(w)).length ? all.filter((w) => !GENERIC.includes(w)) : all; return { groups: g.map((w) => [w]), need: Math.min(g.length, 2) }; }
+  const words = [...new Set(sig(head(a) || a))].slice(0, 14);
+  return { groups: words.map((w) => [w]), need: Math.max(1, Math.ceil(words.length * 0.6)), rough: true };
+}
+function check(c, typed) {
+  if (!typed || !typed.trim()) return null;
+  const words = norm(typed).split(" "), r = rubric(c);
+  if (!r.groups.length) return null;
+  const found = r.groups.map((g) => g.some((t) => hit(words, t)));
+  const score = Math.min(1, found.filter(Boolean).length / r.need);
+  return { ...r, found, score };
+}
+function hintFor(c) {
+  const k = kind(c), a = c.a || "";
+  const initials = (t) => t.replace(/[A-Za-z]+/g, (w) => w.length < 3 ? w : w[0] + "…");
+  if (k === "classify") {
+    const set = c.set ? BANK.classify.filter((x) => x.set === c.set) : [];
+    const names = shuffle([...new Set([head(a), ...set.map((x) => head(x.a))])]).slice(0, 8);
+    if (!names.includes(head(a))) names[0] = head(a);
+    return names.length > 1 ? { t: "It's one of these", picks: shuffle(names) } : { t: "Approach", body: HOW[4] };
+  }
+  if (k === "list") return { t: "Mnemonic + first letters", body: (c.note ? c.note + "\n" : "") + initials(a) };
+  if (k === "vocab") { const plain = (c.g || "").replace(/<[^>]+>/g, ""); const h = window.HOOKS && (HOOKS[c.g] || HOOKS[plain]);
+    return { t: "Memory hook", body: (h ? `${h.icon} ${initials(h.mn)}\n` : "") + "Starts: " + initials(a) }; }
+  if (k === "parse") return { t: "Give all of these", body: /participle/.test(a) ? "tense · voice · participle · case · number · gender · lexical form" : "tense · voice · mood · person · number · lexical form" };
+  if (k === "further") return { t: "Approach", body: HOW[7] };
+  if (k === "translate") return { t: "Approach", body: HOW[3].split("\n")[0] + "\nStarts: " + initials(a.split(" ").slice(0, 6).join(" ")) + " …" };
+  return { t: "Starts", body: initials(a.split(/\s+/).slice(0, 10).join(" ")) + (a.split(/\s+/).length > 10 ? " …" : "") };
 }
 function render() {
   chips();
@@ -260,7 +347,8 @@ function render() {
   if (pos >= total) return finish(st, total);
   const c = deck[pos];
   const tag = c.part ? `${c.n}${c.from ? " · from " + label({ src: c.from }) : ""}` : `${label(c)} · ${c.sec}${c.n != null ? " #" + c.n : ""}`;
-  const sect = c.part && (pos === 0 || deck[pos - 1].part !== c.part) ? `<div class="sect">${c.part === 8 ? "" : c.part + ". "}${PARTS[c.part]}</div>` : "";
+  const sect = c.part && (pos === 0 || deck[pos - 1].part !== c.part) ? `<div class="sect">${c.part === 8 ? "" : c.part + ". "}${PARTS[c.part]}</div>
+    <details class="how" open><summary>How to approach this part</summary>${HOW[c.part].split("\n").map((x) => `<div>• ${esc(x)}</div>`).join("")}</details>` : "";
   let html = `${sect}<div class="card"><div class="tag">${esc(tag)}</div>
     <div class="prompt">${esc(c.p).replace(/\n/g, "<br>")}</div>
     ${c.g && !c.match ? `<div class="greek">${c.g}</div>` : ""}`;
@@ -270,11 +358,19 @@ function render() {
       <select data-i="${i}" ${shown ? "disabled" : ""}><option value="">—</option>${c._opts.map((o, k) => `<option ${window._pick?.[i] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`).join("");
   } else if (c.opts) {
     html += `<div class="opts">${c.opts.map((o) => `<button class="opt ${picked == null ? "" : o === c.a ? "right" : o === picked ? "wrong" : ""}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
-  } else html += `<textarea id="try" placeholder="Your answer (optional)"></textarea>`;
+  } else html += `<textarea id="try" placeholder="Type your answer — it gets checked"></textarea>`;
   if (!shown) {
+    if (window._hint) { const h = hintFor(c); html += `<div class="hintbox"><b>${esc(h.t)}</b>${h.picks ? h.picks.map((x) => `<span class="pick">${esc(x)}</span>`).join("") : esc(h.body)}</div>`; }
+    if (!c.opts && !c.match && !window._hint) html += `<button class="btn soft" id="hintBtn">💡 Hint (try first!)</button>`;
     if (!c.opts) html += `<button class="btn primary" id="reveal">${c.match ? "Check" : "Show answer"}</button>`;
     html += `</div>`;
   } else {
+    const ck = !c.opts && !c.match ? check(c, window._draft) : null;
+    window._sugg = ck ? ck.score >= 0.8 : null;
+    if (ck) html += `<div class="check ${ck.score >= 0.8 ? "y" : ck.score > 0 ? "h" : "n"}"><b>${ck.score >= 0.8 ? "✓ Looks right" : ck.score > 0 ? "½ Partly there" : "✗ Doesn't match"}</b>${ck.rough ? " · rough check, you decide" : ""}
+      <div style="font-size:14px;color:var(--mute)">You wrote: ${esc(window._draft)}</div>
+      ${ck.groups.length > 1 && !ck.rough ? `<div class="chipz">${ck.groups.map((g, i) => `<span class="${ck.found[i] ? "y" : "n"}">${ck.found[i] ? "✓" : "✗"} ${esc(g[0])}</span>`).join("")}</div>` : ""}</div>`;
+    else if (!c.opts && !c.match && pos < deck.length) html += `<div class="note">Tip: type an answer first — it gets checked, and recalling beats reading.</div>`;
     html += `<div class="ans"><b>Answer</b><div class="key">${esc(c.a)}</div>`;
     if (isQuiz(c) && c.mine !== undefined) {
       const mark = c.ok === true ? "✓" : c.ok === "part" ? "½" : "✗";
@@ -287,13 +383,14 @@ function render() {
     html += `</div>`;
     const auto = c.opts || c.match;
     html += auto ? `<button class="btn primary" id="next">Next</button></div>`
-      : `<div class="grade"><button class="btn miss" id="miss">Missed it</button><button class="btn got" id="got">Got it</button></div></div>`;
+      : `<div class="grade"><button class="btn miss ${window._sugg === false ? "suggest" : ""}" id="miss">Missed it</button><button class="btn got ${window._sugg ? "suggest" : ""}" id="got">Got it</button></div></div>`;
   }
   st.innerHTML = html;
   const t = $("try");
   if (t) { t.value = window._draft || ""; t.oninput = () => (window._draft = t.value); }
   if (c.match && !shown) { window._pick ??= []; st.querySelectorAll("select").forEach((s) => (s.onchange = () => (window._pick[+s.dataset.i] = s.value))); }
   if (c.opts && picked == null) st.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { picked = b.dataset.o; shown = true; Sound.play(picked === c.a ? "got" : "miss", 0); render(); }));
+  if ($("hintBtn")) $("hintBtn").onclick = () => { window._hint = true; render(); };
   if (!shown) { if (!c.opts) $("reveal").onclick = reveal; }
   else if (c.match) $("next").onclick = () => grade(c.match.every(([, a], i) => window._pick?.[i] === a), true);
   else if (c.opts) $("next").onclick = () => grade(picked === c.a, true);
@@ -314,10 +411,10 @@ function grade(ok, quiet) {
     misses[c.id] = 2; // get it right twice to clear it
     if (c.part) { const { _opts, ...keep } = c; missCards[c.id] = keep; }
     // when practising, bring it back a few cards later; not in a practice final (it's a test)
-    if (S.mode !== "final" || S.wrongHere) deck.splice(Math.min(pos + 4, deck.length), 0, c);
+    if (S.mode !== "final" || S.wrongHere || window._retry) deck.splice(Math.min(pos + 4, deck.length), 0, c);
   }
   store.set("misses", misses); store.set("missCards", missCards);
-  pos++; shown = false; picked = null; window._draft = ""; window._pick = null;
+  pos++; shown = false; picked = null; window._draft = ""; window._pick = null; window._hint = false;
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
