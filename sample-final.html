@@ -38,6 +38,7 @@ select.fill { display: inline-block; width: auto; margin: 0 0 0 6px; border: 1px
 .circ { border: 2px solid transparent; background: none; color: var(--ink); font: inherit; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
 .circ.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .scroll { overflow-x: auto; }
+.keyonly { display: none; } body.key .keyonly { display: block; }
 .big { display: block; width: 100%; margin: 24px 0 4px; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: #fff; font: 700 16px system-ui, -apple-system, sans-serif; cursor: pointer; }
 @media print { .big { display: none; } }
 .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
@@ -47,14 +48,14 @@ body.key [data-ok="n"] { box-shadow: inset 4px 0 0 #d64545; }
 body.key .fill { pointer-events: none; }
 .diag { font-family: ui-monospace, Menlo, monospace; font-size: 14px; white-space: pre; overflow-x: auto; }
 .tip { color: var(--mute); font: 13px system-ui, sans-serif; text-align: center; margin-top: -10px; }
-@media print { textarea.fill { border: 0; background: none; } h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
+@media print { .fill::placeholder { color: transparent; } textarea.fill { border: 0; background: none; } h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
 </style>
 </head>
 <body>
 <div class="bar">
   <a href="./">← App</a>
   <button id="clearBtn">Clear</button>
-  <button onclick="print()">Print</button>
+  <a href="print/Practice_Final_Exam.pdf" target="_blank" rel="noopener">Print (PDF)</a>
 </div>
 <div class="paper" id="paper"></div>
 <script>
@@ -166,7 +167,7 @@ for (const x of EXAM) {
   else { const id = "q" + n++; html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${ta(id, x.diag ? 9 : x.tall ? 6 : 2, x.diag ? "mono" : "")}${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}</div>`); }
 }
 html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div>${ta("q-last", 1)}</div>
-<div id="score"></div><button type="button" class="big" id="keyBtn">Finish & grade</button>`);
+<div id="score"></div><button type="button" class="big" id="keyBtn">Finish & grade</button><p class="keyonly tip" style="margin-top:8px"><a href="print/Practice_Final_Answer_Key.pdf" target="_blank" rel="noopener">Answer key as a PDF</a></p>`);
 const paper = document.getElementById("paper");
 paper.innerHTML = html.join("");
 const grow = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
