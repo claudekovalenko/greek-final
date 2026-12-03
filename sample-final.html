@@ -48,7 +48,7 @@ body.key [data-ok="n"] { box-shadow: inset 4px 0 0 #d64545; }
 body.key .fill { pointer-events: none; }
 .diag { font-family: ui-monospace, Menlo, monospace; font-size: 14px; white-space: pre; overflow-x: auto; }
 .tip { color: var(--mute); font: 13px system-ui, sans-serif; text-align: center; margin-top: -10px; }
-@media print { .fill::placeholder { color: transparent; } textarea.fill { border: 0; background: none; } h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
+@media print { body { font-size: 11pt; line-height: 1.35; } .g { font-size: 12.5pt !important; } b.g { font-size: 11.5pt !important; } h1 { font-size: 14pt; } .sub { margin-bottom: 8px; } h2 { font-size: 12pt; margin: 14px 0 4px; } h3 { font-size: 11pt; margin: 8px 0 4px; } .q { margin: 6px 0; } td { padding: 3px 6px; } .fill { font-size: 11pt; margin-top: 2px; padding: 0; } textarea.fill { min-height: 0; } .circ { padding: 0 6px; } .opts { grid-template-columns: repeat(4, 1fr) !important; } .paper { padding: 0; } .fill::placeholder { color: transparent; } textarea.fill { border: 0; background: none; } h2, h3 { break-after: avoid; } .bar, .tip { display: none; } body { background: #fff; } .paper { border: 0; margin: 0; max-width: none; } .q { break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -164,7 +164,7 @@ for (const x of EXAM) {
     if (x.tf) html.push(`<table>${x.tf.map(([st, k]) => { const id = "t" + n++; auto.push([id, k.split(" ")[0]]); return `<tr><td data-mark="${id}"><b class="g" style="font-size:17px">${st}</b>${tdk(k)}</td><td style="text-align:center;width:38%;white-space:nowrap">${circ(id, "TRUE", "TRUE")} or ${circ(id, "FALSE", "FALSE")}</td></tr>`; }).join("")}</table>`);
     if (x.mc) html.push(`<div class="scroll"><table>${x.mc.map(([g, o, k]) => { const id = "c" + n++; auto.push([id, k]); return `<tr><td data-mark="${id}"><b class="g" style="font-size:17px">${g}</b>${tdk(k)}</td><td><div class="opts">${o.map((y) => circ(id, y, y)).join("")}</div></td></tr>`; }).join("")}</table></div>`);
   } else if (x.p) html.push(`<p>${x.p}</p>`);
-  else { const id = "q" + n++; html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${ta(id, x.diag ? 9 : x.tall ? 6 : 2, x.diag ? "mono" : "")}${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}</div>`); }
+  else { const id = "q" + n++; html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${ta(id, x.diag ? 9 : x.tall ? 6 : /^4\.\d/.test(x.q) ? 1 : 2, x.diag ? "mono" : "")}${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}</div>`); }
 }
 html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div>${ta("q-last", 1)}</div>
 <div id="score"></div><button type="button" class="big" id="keyBtn">Finish & grade</button><p class="keyonly tip" style="margin-top:8px"><a href="print/Practice_Final_Answer_Key.pdf" target="_blank" rel="noopener">Answer key as a PDF</a></p>`);
