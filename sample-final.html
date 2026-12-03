@@ -38,6 +38,8 @@ select.fill { display: inline-block; width: auto; margin: 0 0 0 6px; border: 1px
 .circ { border: 2px solid transparent; background: none; color: var(--ink); font: inherit; padding: 3px 8px; border-radius: 999px; cursor: pointer; }
 .circ.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .scroll { overflow-x: auto; }
+.big { display: block; width: 100%; margin: 24px 0 4px; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: #fff; font: 700 16px system-ui, -apple-system, sans-serif; cursor: pointer; }
+@media print { .big { display: none; } }
 .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
 @media (max-width: 560px) { .opts { grid-template-columns: 1fr 1fr; } }
 body.key [data-ok="y"] { box-shadow: inset 4px 0 0 #1f9d55; }
@@ -51,7 +53,6 @@ body.key .fill { pointer-events: none; }
 <body>
 <div class="bar">
   <a href="./">← App</a>
-  <button id="keyBtn">Grade</button>
   <button id="clearBtn">Clear</button>
   <button onclick="print()">Print</button>
 </div>
@@ -152,7 +153,7 @@ const auto = []; // [id, correct] for the questions that grade themselves
 let n = 0;
 const ta = (id, rows = 2, cls = "") => `<textarea class="fill ${cls}" data-id="${id}" rows="${rows}" placeholder="Your answer">${esc(A[id] || "")}</textarea>`;
 const circ = (id, val, label, extra = "") => `<button type="button" class="circ ${A[id] === val ? "on" : ""}" data-id="${id}" data-v="${esc(val)}" ${extra}>${label}</button>`;
-const html = [`<h1>GREK 6003: Final Exam — Practice</h1><div class="sub">Sample exam in the midterm's format · Ch. 6–10 with review</div><p class="tip">Type your answers and tap to circle. They save as you go. Tap “Grade” when you're done.</p>`];
+const html = [`<h1>GREK 6003: Final Exam — Practice</h1><div class="sub">Sample exam in the midterm's format · Ch. 6–10 with review</div><p class="tip">Type your answers and tap to circle. They save as you go. The key stays hidden until you tap “Finish & grade” at the end.</p>`];
 for (const x of EXAM) {
   if (x.h) html.push(`<h2>${x.h}</h2>`);
   else if (x.h3) {
@@ -164,7 +165,8 @@ for (const x of EXAM) {
   } else if (x.p) html.push(`<p>${x.p}</p>`);
   else { const id = "q" + n++; html.push(`<div class="q"><div class="${x.g ? "g" : ""}">${x.q}</div>${ta(id, x.diag ? 9 : x.tall ? 6 : 2, x.diag ? "mono" : "")}${x.diag ? `<div class="k diag">${x.diag}</div>` : tdk(x.k)}</div>`); }
 }
-html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div>${ta("q-last", 1)}</div><div id="score"></div>`);
+html.push(`<div class="q"><div>E.11 Did you consult any resources during this exam?</div>${ta("q-last", 1)}</div>
+<div id="score"></div><button type="button" class="big" id="keyBtn">Finish & grade</button>`);
 const paper = document.getElementById("paper");
 paper.innerHTML = html.join("");
 const grow = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
@@ -185,11 +187,19 @@ function mark() {
   document.getElementById("score").innerHTML = `<div class="k" style="display:block;font-size:16px">Auto-graded (matching, true/false, multiple choice): <b>${r} / ${auto.length}</b>.<br>For everything else, compare your answer with the key under it.</div>`;
 }
 const btn = document.getElementById("keyBtn");
-btn.onclick = () => {
-  const on = document.body.classList.toggle("key"); btn.classList.toggle("on", on); btn.textContent = on ? "Hide key" : "Grade";
-  if (on) { mark(); window.scrollTo({ top: 0, behavior: "smooth" }); } else document.getElementById("score").innerHTML = "";
+const setGraded = (on) => {
+  document.body.classList.toggle("key", on);
+  btn.textContent = on ? "Back to the test (hide key)" : "Finish & grade";
+  if (on) mark(); else document.getElementById("score").innerHTML = "";
 };
-document.getElementById("clearBtn").onclick = () => { if (confirm("Clear all your answers?")) { A = {}; saveA(); location.reload(); } };
+btn.onclick = () => {
+  const on = !document.body.classList.contains("key");
+  if (on && !confirm("Finish the test and see the answer key?")) return;
+  setGraded(on); try { localStorage.setItem("sample-final:graded", on ? "1" : ""); } catch {}
+  if (on) document.getElementById("score").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+try { if (localStorage.getItem("sample-final:graded")) setGraded(true); } catch {}
+document.getElementById("clearBtn").onclick = () => { if (confirm("Clear all your answers and start over?")) { A = {}; saveA(); try { localStorage.removeItem("sample-final:graded"); } catch {} location.reload(); } };
 </script>
 </body>
 </html>
