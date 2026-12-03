@@ -4,6 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Sample Final Exam</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon.svg" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<meta name="theme-color" content="#3b5bdb" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Greek Final" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <style>
 :root { --bg: #f4f5f9; --paper: #fff; --ink: #181a22; --mute: #636878; --line: #dde0e8; --accent: #3b5bdb; --key: #eef3ff; color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1016; --paper: #171a23; --ink: #e8eaf2; --mute: #9aa0b3; --line: #2a2f3c; --accent: #7c95ff; --key: #1c2440; color-scheme: dark; } }
@@ -201,6 +209,14 @@ btn.onclick = () => {
 };
 try { if (localStorage.getItem("sample-final:graded")) setGraded(true); } catch {}
 document.getElementById("clearBtn").onclick = () => { if (confirm("Clear all your answers and start over?")) { A = {}; saveA(); try { localStorage.removeItem("sample-final:graded"); } catch {} location.reload(); } };
+</script>
+<script>
+// Offline + home-screen install. When a new version takes over, reload once so it shows.
+if ("serviceWorker" in navigator) {
+  const had = !!navigator.serviceWorker.controller; let done = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !done) { done = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>

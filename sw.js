@@ -1,0 +1,30 @@
+// Offline copy. Stale-while-revalidate: opens instantly from the cache and
+// refreshes it in the background, so the next open is current.
+// Bump CACHE (and BUILD in index.html) on every change.
+const CACHE = 'greek-final-v1';
+const SHELL = [
+  './', './index.html', './sample-final.html', './manifest.webmanifest',
+  './early.js', './recent.js', './midterm.js', './bank.js', './hooks.js', './sound.js',
+  './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
+  './print/Practice_Final_Exam.pdf', './print/Practice_Final_Answer_Key.pdf',
+];
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  const c = await caches.open(CACHE);
+  await c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const n of await caches.keys()) if (n !== CACHE) await caches.delete(n);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', (e) => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    const hit = await c.match(r, { ignoreSearch: true });
+    const fresh = fetch(r).then((res) => { if (res && res.ok) c.put(r, res.clone()); return res; }).catch(() => null);
+    if (hit) { e.waitUntil(fresh); return hit; }
+    return (await fresh) || (r.mode === 'navigate' ? c.match('./index.html') : Response.error());
+  })());
+});

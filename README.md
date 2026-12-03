@@ -17,6 +17,10 @@ Intermediate Greek final drill. Open `index.html`.
 - **Quizzes** — quizzes 1–10 and the midterm, word for word.
 - **Study all** — all of those shuffled; quizzes 7–10 three times as often.
 
+## Install
+
+It is a PWA: open it in Safari → Share → Add to Home Screen. It works offline after that. Bump `CACHE` in `sw.js` on every change.
+
 ## Data
 
 - `early.js` — quizzes 1–6 and the midterm passages (from greek-midterm-review-2026).

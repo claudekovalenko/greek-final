@@ -4,6 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Greek Final Practice</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon.svg" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<meta name="theme-color" content="#3b5bdb" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Greek Final" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <style>
 :root {
   --bg: #f4f5f9; --card: #fff; --soft: #eef0f5; --ink: #181a22; --mute: #636878;
@@ -85,6 +93,9 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
 .mrow.right select { border-color: var(--ok); } .mrow.wrong select { border-color: var(--bad); }
 .breakdown { text-align: left; font-size: 14px; margin: 12px 0; }
 .breakdown div { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--line); }
+.takeit { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); background: var(--card);
+  border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 14px; margin: 4px 0 10px; }
+.takeit span:first-child { font-size: 26px; } .takeit small { color: var(--mute); }
 </style>
 </head>
 <body>
@@ -102,7 +113,8 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
     <button data-m="all">Study all</button>
   </div>
   <p class="hint" id="modeHint"></p>
-  <a class="chip" href="sample-final.html" style="display:inline-block;text-decoration:none;margin-bottom:4px">📄 Sample final exam (fill it in)</a>
+  <a class="takeit" href="sample-final.html"><span>📝</span><span><b>Take the sample final</b><br><small>Midterm format · fill it in · graded at the end</small></span></a>
+  <div id="install" class="hint" style="display:none"></div>
   <div class="chips" id="srcChips"></div>
   <div class="chips" id="optChips"></div>
   <div class="row"><span id="count"></span><button class="link" id="restart">Restart</button></div>
@@ -331,6 +343,19 @@ document.addEventListener("keydown", (e) => {
   else if (shown && (e.key === "2" || e.key === "ArrowRight")) grade(true);
 });
 build();
+// Nudge to install on iPhone when opened in Safari (not yet on the home screen).
+if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) {
+  const el = $("install"); el.style.display = "block";
+  el.innerHTML = "Save to your phone: tap Share <b>□↑</b> → <b>Add to Home Screen</b>. Works offline after that.";
+}
+</script>
+<script>
+// Offline + home-screen install. When a new version takes over, reload once so it shows.
+if ("serviceWorker" in navigator) {
+  const had = !!navigator.serviceWorker.controller; let done = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !done) { done = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
