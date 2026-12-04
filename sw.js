@@ -1,12 +1,13 @@
 // Offline copy. Stale-while-revalidate: opens instantly from the cache and
 // refreshes it in the background, so the next open is current.
 // Bump CACHE (and BUILD in index.html) on every change.
-const CACHE = 'greek-final-v5';
+const CACHE = 'greek-final-v6';
 const SHELL = [
   './', './index.html', './sample-final.html', './manifest.webmanifest',
-  './early.js', './recent.js', './midterm.js', './bank.js', './hooks.js', './sound.js',
+  './early.js', './recent.js', './midterm.js', './bank.js', './hooks.js', './sound.js', './exams/final-1.js', './exams/final-2.js',
   './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   './print/Practice_Final_Exam.pdf', './print/Practice_Final_Answer_Key.pdf',
+  './print/Practice_Final_2_Exam.pdf', './print/Practice_Final_2_Answer_Key.pdf',
 ];
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
