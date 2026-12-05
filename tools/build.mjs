@@ -133,6 +133,15 @@ const defs = QUIZ.filter((c) => RECENT(c.src) && !c.g && !/Extra/.test(c.sec) &&
 const ec = QUIZ.filter((c) => /Extra/.test(c.sec)).map((c) => ({ p: c.p, g: c.g, a: c.a, note: c.note, recent: RECENT(c.src), from: c.src }));
 
 const ptcExpl = PTC_EXPL;
+// ── Textbook exercises (book.js) ──
+const BOOK = load(['book.js']).window.BOOK;
+for (const ex of BOOK.ITEMS) for (const v of ex.verbs) {
+  const g = ex.g.replace(/\*([^*]+)\*/g, (m, w) => w === v.w ? `<u>${w}</u>` : w);
+  const t = v.tense.split(' ')[0];
+  further.push({ g: g.replace(`<u>${v.w}</u>`, '§').replace(/<u>(.*?)<\/u>/g, '$1').replace('§', `<u>${v.w}</u>`) + ` (${ex.ref})`, a: `${t} → ${v.aspect} aspect · ${v.fin ? 'finite' : 'non-finite'}`,
+    note: [v.telic ? `${v.telic}; default form: ${v.def}` : '', v.note].filter(Boolean).join(' — '), recent: ex.ch >= 7 && ex.ch <= 10, from: `Book ch. ${ex.ch}` });
+}
+for (const d of BOOK.DEFS) defs.push({ p: d.p, a: d.a, from: `Book ch. ${d.ch}`, recent: d.ch >= 7 && d.ch <= 10 });
 const BANK = { vocab, cats, classify, concepts, ptcExpl, parse, translate, further, diagram, defs, ec };
 fs.writeFileSync('bank.js', '// Built by tools/build.mjs — edit the sources, not this.\nwindow.BANK = ' + JSON.stringify(BANK) + ';\n');
 console.log(Object.entries(BANK).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `${k} ${v.length} (${v.filter((x) => x.recent).length} recent)`).join(' · '));

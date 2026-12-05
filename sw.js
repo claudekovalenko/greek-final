@@ -1,10 +1,10 @@
 // Offline copy. Stale-while-revalidate: opens instantly from the cache and
 // refreshes it in the background, so the next open is current.
 // Bump CACHE (and BUILD in index.html) on every change.
-const CACHE = 'greek-final-v8';
+const CACHE = 'greek-final-v9';
 const SHELL = [
   './', './index.html', './sample-final.html', './manifest.webmanifest',
-  './early.js', './recent.js', './midterm.js', './bank.js', './hooks.js', './sound.js', './exams/final-1.js', './exams/final-2.js', './exams/final-3.js', './exams/final-4.js', './exams/final-5.js', './exams/final-6.js',
+  './early.js', './recent.js', './midterm.js', './bank.js', './hooks.js', './sound.js', './book.js', './exams/final-1.js', './exams/final-2.js', './exams/final-3.js', './exams/final-4.js', './exams/final-5.js', './exams/final-6.js',
   './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   './print/Practice_Final_Exam.pdf', './print/Practice_Final_Answer_Key.pdf',
   './print/Practice_Final_2_Exam.pdf', './print/Practice_Final_2_Answer_Key.pdf',

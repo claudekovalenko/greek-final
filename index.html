@@ -141,18 +141,24 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
 <script src="early.js"></script>
 <script src="recent.js"></script>
 <script src="midterm.js"></script>
+<script src="book.js"></script>
 <script src="bank.js"></script>
 <script src="hooks.js"></script>
 <script src="sound.js"></script>
 <script>
-const CARDS = [...EARLY, ...RECENT, ...MID];
-const QUIZZES = ["Q1","Q2","Q3","Q4","Q5","Q6","Mid","Q7","Q8","Q9","Q10"];
+// Textbook exercises: one card per exercise, all its underlined verbs answered together.
+const ul = (g) => g.replace(/\*([^*]+)\*/g, "<u>$1</u>");
+const BOOKCARDS = BOOK.ITEMS.map((ex) => ({ src: "B" + ex.ch, sec: "Book exercise", n: ex.n, p: BOOK.INSTR[ex.type], g: ul(ex.g) + ` (${ex.ref})`,
+  a: ex.verbs.map((v) => `${v.w} — ${v.tense} · ${v.aspect}${v.telic ? ` · ${v.telic} · default: ${v.def}` : ""}\n   ${v.note}`).join("\n"),
+  note: "Translation: " + ex.tr, how: BOOK.HOW[ex.type], verbs: ex.verbs, id: `B${ex.ch}|${ex.n}` }));
+const CARDS = [...EARLY, ...RECENT, ...MID, ...BOOKCARDS];
+const QUIZZES = ["Q1","Q2","Q3","Q4","Q5","Q6","Mid","Q7","Q8","Q9","Q10", ...[...new Set(BOOK.ITEMS.map((x) => "B" + x.ch))]];
 const QNAME = { Q1:"ch.1 vocab", Q2:"Nom/Voc/Acc", Q3:"Genitive", Q4:"Dative", Q5:"Article/Adj", Q6:"Ch. 12", Mid:"Midterm",
   Q7:"Aspect", Q8:"Pres/Impf/Fut", Q9:"Aor/Perf/Plpf", Q10:"Participles" };
 const RECENT_Q = ["Q7","Q8","Q9","Q10"];
 const isQuiz = (c) => /^Q\d+$|^Mid$/.test(c.src);
-const isRecent = (c) => RECENT_Q.includes(c.src);
-const label = (c) => c.part ? `Part ${c.part}` : c.src === "Mid" ? "Midterm" : isQuiz(c) ? `Quiz ${c.src.slice(1)}` : c.src === "Passage" ? "Midterm passage" : c.src === "Translate" ? "Midterm translation" : c.src;
+const isRecent = (c) => RECENT_Q.includes(c.src) || /^B(7|8|9|10)$/.test(c.src);
+const label = (c) => /^B\d+$/.test(c.src) ? `Book ch. ${c.src.slice(1)}` : c.part ? `Part ${c.part}` : c.src === "Mid" ? "Midterm" : isQuiz(c) ? `Quiz ${c.src.slice(1)}` : c.src === "Passage" ? "Midterm passage" : c.src === "Translate" ? "Midterm translation" : c.src;
 const PARTS = { 1: "Vocabulary (25 pts)", 2: "Categories (35 pts)", 3: "Translation & Parsing (32 pts)", 4: "Classification (20 pts)",
   5: "Sentence Diagram", 6: "Chapter 7–10 Items (9 pts)", 7: "Further Classification (18 pts)", 8: "Extra Credit" };
 const HINT = {
@@ -215,7 +221,7 @@ function exam() {
   split(B.classify, 20, 0.75).forEach((x, i) => add(4, `4.${i + 1}`, { p: x.p || "Classify the underlined word.", ...x }));
   draw(B.diagram, 1, new Set()).forEach((x) => add(5, "5", { p: `Sentence diagram ${x.ref}.`, ...x }));
   draw(B.defs, 3, new Set()).forEach((x, i) => add(6, `6.${i + 1}`, { ...x, recent: true }));
-  draw(B.further, 6, new Set()).forEach((x, i) => add(7, `7.${i + 1}`, { p: "Name the tense and aspect of the underlined verb. Finite or non-finite?", ...x, recent: true }));
+  split(B.further, 6, 0.67, 0).forEach((x, i) => add(7, `7.${i + 1}`, { p: "Name the tense and aspect of the underlined verb. Finite or non-finite?", ...x, recent: true }));
   split(B.ec, 8, 0.5).forEach((x, i) => add(8, `EC.${i + 1}`, { p: x.p || "Classify.", ...x }));
   return out;
 }
@@ -241,7 +247,7 @@ function chips() {
   $("mode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === S.mode));
   $("modeHint").textContent = HINT[S.mode];
   $("srcChips").innerHTML = S.mode !== "quiz" ? "" : QUIZZES.map((k) =>
-    `<button class="chip ${S.quiz.includes(k) ? "on" : ""}" data-src="${k}">${k === "Mid" ? "Midterm" : k + " · " + QNAME[k]}</button>`).join("");
+    `<button class="chip ${S.quiz.includes(k) ? "on" : ""}" data-src="${k}">${k === "Mid" ? "Midterm" : /^B/.test(k) ? "Book ch. " + k.slice(1) : k + " · " + QNAME[k]}</button>`).join("");
   const opts = [["wrongHere", "Only ones I've missed"]];
   if (S.mode === "quiz") opts.push(["inOrder", "In order"]);
   $("optChips").innerHTML = opts.map(([k, l]) => `<button class="chip ${S[k] ? "on" : ""}" data-opt="${k}">${l}</button>`).join("")
@@ -308,6 +314,7 @@ const kind = (c) => c.match || c.opts ? "auto" : c.part === 1 || /means…$|^Wri
 // Groups of accepted words; each group found counts. need = groups required for full marks.
 function rubric(c) {
   const a = c.a || "", k = kind(c);
+  if (c.verbs) { const groups = c.verbs.flatMap((v) => [[norm(v.tense.split(" ")[0])], [norm(v.aspect)]]); return { groups, need: groups.length }; }
   if (k === "vocab") return { groups: [a.split(/[,;]/).flatMap((m) => sig(m.replace(/^I /, "")))], need: 1 };
   if (k === "list") { const items = a.replace(/^.*?:/gm, "").split(/·|\n/).map((x) => sig(x)).filter((x) => x.length); return { groups: items.map((x) => [x.find((w) => w.length > 4) || x[0]]), need: items.length }; }
   if (k === "parse") { const g = norm(head(a).replace(/[\/]/g, " / ")).split(" ").filter((w) => w.length > 1 || /\d/.test(w)); const raw = head(a).split(" ");
@@ -342,6 +349,7 @@ function explain(c) {
 const trOf = (c) => c.tr || (c.g && (TRMAP[c.g] || TRMAP[plainG(c.g)])) || "";
 function hintFor(c) {
   const k = kind(c), a = c.a || "";
+  if (c.verbs) return { t: "Tense-forms in this one (in some order)", body: [...new Set(c.verbs.map((v) => v.tense))].sort().join(" · ") };
   const initials = (t) => t.replace(/[A-Za-z]+/g, (w) => w.length < 3 ? w : w[0] + "…");
   if (k === "classify") {
     const set = c.set ? BANK.classify.filter((x) => x.set === c.set) : [];
@@ -380,6 +388,7 @@ function render() {
     html += `<div class="opts">${c.opts.map((o) => `<button class="opt ${picked == null ? "" : o === c.a ? "right" : o === picked ? "wrong" : ""}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   } else html += `<textarea id="try" placeholder="Type your answer — it gets checked"></textarea>`;
   if (!shown) {
+    if (c.how) html += `<details class="how" style="margin-top:10px"><summary>How to answer this kind of question</summary>${c.how.split("\n").map((x) => `<div>${esc(x)}</div>`).join("")}</details>`;
     if (window._hint) { const h = hintFor(c); html += `<div class="hintbox"><b>${esc(h.t)}</b>${h.picks ? h.picks.map((x) => `<span class="pick">${esc(x)}</span>`).join("") : esc(h.body)}${h.tr ? `<b style="margin-top:8px">Translation</b>${esc(h.tr)}` : ""}</div>`; }
     if (!c.opts && !c.match && !window._hint) html += `<button class="btn soft" id="hintBtn">💡 Hint (try first!)</button>`;
     if (!c.opts) html += `<button class="btn primary" id="reveal">${c.match ? "Check" : "Show answer"}</button>`;
@@ -391,7 +400,8 @@ function render() {
       <div style="font-size:14px;color:var(--mute)">You wrote: ${esc(window._draft)}</div>
       ${ck.groups.length > 1 && !ck.rough ? `<div class="chipz">${ck.groups.map((g, i) => `<span class="${ck.found[i] ? "y" : "n"}">${ck.found[i] ? "✓" : "✗"} ${esc(g[0])}</span>`).join("")}</div>` : ""}</div>`;
     else if (!c.opts && !c.match && pos < deck.length) html += `<div class="note">Tip: type an answer first — it gets checked, and recalling beats reading.</div>`;
-    html += `<div class="ans"><b>Answer</b><div class="key">${esc(c.a)}</div>`;
+    html += `<div class="ans"><b>Answer</b>${c.verbs ? c.verbs.map((v) => `<div class="key" style="margin:6px 0 0">${esc(v.w)} — ${esc(v.tense)} · ${esc(v.aspect)}${v.telic ? ` · ${esc(v.telic)} · default: ${esc(v.def)}` : ""}</div><div class="note" style="margin:2px 0 8px;color:var(--ink)">${esc(v.note)}</div>`).join("") : `<div class="key">${esc(c.a)}</div>`}`;
+    if (c.how) html += `<details class="how" style="margin-top:8px"><summary>How to answer this kind of question</summary>${c.how.split("\n").map((x) => `<div>${esc(x)}</div>`).join("")}</details>`;
     html += explain(c);
     if (trOf(c) && kind(c) !== "translate") html += `<div class="hook" style="background:var(--soft)"><b>Translation</b>${esc(trOf(c))}</div>`;
     if (isQuiz(c) && c.mine !== undefined) {
