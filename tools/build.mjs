@@ -132,14 +132,18 @@ const diagram = M.diagrams.map((d) => ({ g: d.greek, a: d.lines.map(([n, w, why]
 const defs = QUIZ.filter((c) => RECENT(c.src) && !c.g && !/Extra/.test(c.sec) && /^What is|^What's|^What does|^Define|^Why/.test(c.p)).map((c) => ({ p: c.p, a: c.a, note: c.note, from: c.src }));
 const ec = QUIZ.filter((c) => /Extra/.test(c.sec)).map((c) => ({ p: c.p, g: c.g, a: c.a, note: c.note, recent: RECENT(c.src), from: c.src }));
 
-const ptcExpl = PTC_EXPL;
+const ptcExpl = { ...PTC_EXPL, ...load(['book.js']).window.BOOK.USES };
 // ── Textbook exercises (book.js) ──
 const BOOK = load(['book.js']).window.BOOK;
+const ASP = { present: 'imperfective', imperfect: 'imperfective', aorist: 'perfective', perfect: 'stative', pluperfect: 'stative', future: 'future' };
+const only = (g, w) => g.replace(`<u>${w}</u>`, '§').replace(/<u>(.*?)<\/u>/g, '$1').replace('§', `<u>${w}</u>`);
 for (const ex of BOOK.ITEMS) for (const v of ex.verbs) {
-  const g = ex.g.replace(/\*([^*]+)\*/g, (m, w) => w === v.w ? `<u>${w}</u>` : w);
-  const t = v.tense.split(' ')[0];
-  further.push({ g: g.replace(`<u>${v.w}</u>`, '§').replace(/<u>(.*?)<\/u>/g, '$1').replace('§', `<u>${v.w}</u>`) + ` (${ex.ref})`, a: `${t} → ${v.aspect} aspect · ${v.fin ? 'finite' : 'non-finite'}`,
-    note: [v.telic ? `${v.telic}; default form: ${v.def}` : '', v.note].filter(Boolean).join(' — '), recent: ex.ch >= 7 && ex.ch <= 10, from: `Book ch. ${ex.ch}` });
+  const g = ex.g.replace(/\*([^*]+)\*/g, '<u>$1</u>');
+  const t = v.tense.split(' ')[0], aspect = v.aspect || ASP[t], fin = v.fin ?? ex.type === 'C';
+  further.push({ g: only(g, v.w) + ` (${ex.ref})`, a: `${t} → ${aspect} aspect · ${fin ? 'finite' : 'non-finite'}`,
+    note: [v.telic ? `${v.telic}; default form: ${v.def}` : '', v.use ? `${v.use}.` : '', v.note].filter(Boolean).join(' — '), recent: ex.ch >= 7 && ex.ch <= 10, from: `Book ch. ${ex.ch}`, book: true });
+  if (v.use) classify.push({ g: only(g, v.w) + ` (${ex.ref})`, p: 'Parse the underlined word and give its specific use.', a: `${v.use} — ${v.parse}`, note: v.note, tr: ex.tr,
+    ex: BOOK.USES[v.k] || PTC_EXPL[v.k], recent: true, ch: ex.ch, from: `Book ch. ${ex.ch}`, book: true, use: v.use, parse: v.parse });
 }
 for (const d of BOOK.DEFS) defs.push({ p: d.p, a: d.a, from: `Book ch. ${d.ch}`, recent: d.ch >= 7 && d.ch <= 10 });
 const BANK = { vocab, cats, classify, concepts, ptcExpl, parse, translate, further, diagram, defs, ec };

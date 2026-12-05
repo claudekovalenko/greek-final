@@ -148,8 +148,10 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
 <script>
 // Textbook exercises: one card per exercise, all its underlined verbs answered together.
 const ul = (g) => g.replace(/\*([^*]+)\*/g, "<u>$1</u>");
+const useDef = (v) => { const e = v.k && window.BANK && BANK.ptcExpl[v.k]; return e ? `<div class="note" style="margin:-4px 0 10px">📘 <b>${esc(e.name)}</b>: ${esc(e.eli5)} <i>${esc(e.spotIt || "")}</i></div>` : ""; };
+const vline = (v) => v.use ? `${v.w} — ${v.use} · ${v.parse}` : `${v.w} — ${v.tense} · ${v.aspect}${v.telic ? ` · ${v.telic} · default: ${v.def}` : ""}`;
 const BOOKCARDS = BOOK.ITEMS.map((ex) => ({ src: "B" + ex.ch, sec: "Book exercise", n: ex.n, p: BOOK.INSTR[ex.type], g: ul(ex.g) + ` (${ex.ref})`,
-  a: ex.verbs.map((v) => `${v.w} — ${v.tense} · ${v.aspect}${v.telic ? ` · ${v.telic} · default: ${v.def}` : ""}\n   ${v.note}`).join("\n"),
+  a: ex.verbs.map((v) => `${vline(v)}\n   ${v.note}`).join("\n"),
   note: "Translation: " + ex.tr, how: BOOK.HOW[ex.type], verbs: ex.verbs, id: `B${ex.ch}|${ex.n}` }));
 const CARDS = [...EARLY, ...RECENT, ...MID, ...BOOKCARDS];
 const QUIZZES = ["Q1","Q2","Q3","Q4","Q5","Q6","Mid","Q7","Q8","Q9","Q10", ...[...new Set(BOOK.ITEMS.map((x) => "B" + x.ch))]];
@@ -314,7 +316,9 @@ const kind = (c) => c.match || c.opts ? "auto" : c.part === 1 || /means…$|^Wri
 // Groups of accepted words; each group found counts. need = groups required for full marks.
 function rubric(c) {
   const a = c.a || "", k = kind(c);
-  if (c.verbs) { const groups = c.verbs.flatMap((v) => [[norm(v.tense.split(" ")[0])], [norm(v.aspect)]]); return { groups, need: groups.length }; }
+  if (c.verbs) { const GEN = ["present","imperfect","future","aorist","perfect","pluperfect","adverbial","state","of"];
+    const groups = c.verbs.flatMap((v) => v.use ? [[norm(v.tense)], ...norm(v.use.replace(/\(.*?\)/g, "")).split(" ").filter((w) => w && !GEN.includes(w) && !/^\W*$/.test(w)).map((w) => [w])] : [[norm(v.tense.split(" ")[0])], [norm(v.aspect)]]);
+    return { groups, need: groups.length }; }
   if (k === "vocab") return { groups: [a.split(/[,;]/).flatMap((m) => sig(m.replace(/^I /, "")))], need: 1 };
   if (k === "list") { const items = a.replace(/^.*?:/gm, "").split(/·|\n/).map((x) => sig(x)).filter((x) => x.length); return { groups: items.map((x) => [x.find((w) => w.length > 4) || x[0]]), need: items.length }; }
   if (k === "parse") { const g = norm(head(a).replace(/[\/]/g, " / ")).split(" ").filter((w) => w.length > 1 || /\d/.test(w)); const raw = head(a).split(" ");
@@ -349,6 +353,10 @@ function explain(c) {
 const trOf = (c) => c.tr || (c.g && (TRMAP[c.g] || TRMAP[plainG(c.g)])) || "";
 function hintFor(c) {
   const k = kind(c), a = c.a || "";
+  if (c.verbs && c.verbs[0].use) { const ts = [...new Set(c.verbs.map((v) => v.tense))];
+    const menu = c.src === "B10" ? "attributive · substantival · temporal · means · manner · cause · condition · concession · purpose · result · attendant circumstance · genitive absolute · imperatival · pleonastic · complementary · indirect discourse · periphrastic"
+      : ts.map((t) => `${t}: ` + Object.entries(BOOK.USES).filter(([k]) => k.startsWith({ present: "pres", imperfect: "impf", future: "fut", aorist: "aor", perfect: "perf", pluperfect: "plpf" }[t] + "-")).map(([, u]) => u.name.split(" ")[0].toLowerCase()).join(" · ")).join("\n");
+    return { t: "Tense-forms here: " + ts.join(", ") + " — pick from", body: menu }; }
   if (c.verbs) return { t: "Tense-forms in this one (in some order)", body: [...new Set(c.verbs.map((v) => v.tense))].sort().join(" · ") };
   const initials = (t) => t.replace(/[A-Za-z]+/g, (w) => w.length < 3 ? w : w[0] + "…");
   if (k === "classify") {
@@ -400,7 +408,7 @@ function render() {
       <div style="font-size:14px;color:var(--mute)">You wrote: ${esc(window._draft)}</div>
       ${ck.groups.length > 1 && !ck.rough ? `<div class="chipz">${ck.groups.map((g, i) => `<span class="${ck.found[i] ? "y" : "n"}">${ck.found[i] ? "✓" : "✗"} ${esc(g[0])}</span>`).join("")}</div>` : ""}</div>`;
     else if (!c.opts && !c.match && pos < deck.length) html += `<div class="note">Tip: type an answer first — it gets checked, and recalling beats reading.</div>`;
-    html += `<div class="ans"><b>Answer</b>${c.verbs ? c.verbs.map((v) => `<div class="key" style="margin:6px 0 0">${esc(v.w)} — ${esc(v.tense)} · ${esc(v.aspect)}${v.telic ? ` · ${esc(v.telic)} · default: ${esc(v.def)}` : ""}</div><div class="note" style="margin:2px 0 8px;color:var(--ink)">${esc(v.note)}</div>`).join("") : `<div class="key">${esc(c.a)}</div>`}`;
+    html += `<div class="ans"><b>Answer</b>${c.verbs ? c.verbs.map((v) => `<div class="key" style="margin:6px 0 0">${esc(vline(v))}</div><div class="note" style="margin:2px 0 8px;color:var(--ink)">${esc(v.note)}</div>${useDef(v)}`).join("") : `<div class="key">${esc(c.a)}</div>`}`;
     if (c.how) html += `<details class="how" style="margin-top:8px"><summary>How to answer this kind of question</summary>${c.how.split("\n").map((x) => `<div>${esc(x)}</div>`).join("")}</details>`;
     html += explain(c);
     if (trOf(c) && kind(c) !== "translate") html += `<div class="hook" style="background:var(--soft)"><b>Translation</b>${esc(trOf(c))}</div>`;
