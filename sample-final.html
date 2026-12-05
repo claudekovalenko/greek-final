@@ -102,6 +102,10 @@ body.key .preonly { display: none; }
 <script src="bank.js"></script>
 <script src="exams/final-1.js"></script>
 <script src="exams/final-2.js"></script>
+<script src="exams/final-3.js"></script>
+<script src="exams/final-4.js"></script>
+<script src="exams/final-5.js"></script>
+<script src="exams/final-6.js"></script>
 <script>
 // ── The exam ───────────────────────────────────────────────────────────
 // Every item: id, part, type, pts, key (the answer), rub (groups of accepted
@@ -114,7 +118,7 @@ const PARTS = {
   3: { name: "Translation & Parsing", pts: 32, how: "Translation: 1) find the main verb, 2) its subject, 3) its objects, 4) hang everything else off those.\nParsing a finite verb: tense · voice · mood · person · number · lexical form.\nParsing a participle: tense · voice · participle · case · number · gender · lexical form." },
   4: { name: "Classification", pts: 20, how: "A finite verb: 1) tense-form → 2) aspect → 3) a clue in the context (πολλάκις = repeated; a time word pointing ahead = futuristic; a past story told in the present = historical).\nA participle: article and no noun → substantival; with εἰμί → periphrastic; genitive noun + participle → genitive absolute; aorist participle before an aorist command → attendant circumstance; otherwise adverbial — ask when? how? why? if? although? in order to?\nA noun: name the case, then the category." },
   5: { name: "Sentence Diagram", pts: 10, how: "1) Main verb and its subject on the base line.\n2) Direct object next to the verb.\n3) Every other word or phrase hangs under the word it modifies — participles under the noun they describe, prepositional phrases under what they tell about." },
-  6: { name: "Chapter 10 Items", pts: 9, how: "Definitions: say WHAT it is in one line, then give a Greek example. A good example often saves the point." },
+  6: { name: "Chapter 7–10 Items", pts: 9, how: "Definitions: say WHAT it is in one line, then give a Greek example. A good example often saves the point." },
   7: { name: "Further Classification", pts: 18, how: "For every verb, the same three steps:\n1) Tense-form.\n2) Aspect: present/imperfect → imperfective; aorist → perfective; perfect/pluperfect → stative.\n3) Category from the context (imperatives: specific occasion vs. general; verbs of motion)." },
   8: { name: "Extra Credit", pts: 0, how: "No penalty for trying — write something for every one." },
 };
@@ -189,10 +193,11 @@ function paper() {
   for (const p of [2, 3, 4, 5, 6, 7, 8]) {
     head(p);
     if (p === 4) h.push(`<p>Classify all the underlined words</p>`);
-    if (p === 7) h.push(`<p>For each underlined verb (1) name the tense and aspect and (2) classify/categorize it:</p><p class="g">${u(MATT)} (${passageRef})</p>`);
+    if (p === 7) h.push(MATT ? `<p>For each underlined verb (1) name the tense and aspect and (2) classify/categorize it:</p><p class="g">${u(MATT)} (${passageRef})</p>`
+      : `<p>For each underlined verb name the tense and aspect, and say whether it is finite or non-finite:</p>`);
     for (const it of of(p)) {
       let label;
-      if (p === 7) label = `${it.id} <span class="g">${it.w}</span>`;
+      if (p === 7) label = MATT ? `${it.id} <span class="g">${it.w}</span>` : `${it.id} <span class="g">${it.g}</span>`;
       else if (it.q === "Parse.") label = `${it.id} Parse <span class="g">${it.g}</span>`;
       else if (it.q === "Translate." || p === 4) label = `${it.id} <span class="g">${it.g}</span>`;
       else label = `${it.id} ${esc(it.q)}${it.g && !it.diag ? ` <span class="g">${it.g}</span>` : ""}${it.diag ? `<br><span class="g">${it.g}</span>` : ""}`;
@@ -287,7 +292,7 @@ function walk() {
     const mine = it.type === "match" ? (r.ans ? "#" + r.ans : "") : r.ans;
     const chips = r.found && it.type !== "vocab" ? `<div class="chipz">${it.rub.map((alts, i) => `<span class="${r.found[i] ? "y" : "n"}">${r.found[i] ? "✓" : "✗"} ${esc(alts[0].replace("*", ""))}</span>`).join("")}</div>
       ${it.need && it.need < it.rub.length ? `<div style="font-size:13px;color:var(--mute);margin-top:4px">Any ${it.need} of these earn full marks.</div>` : ""}` : "";
-    const prompt = it.type === "match" ? "Match: " + MATCH_OPTS.join(" · ") : it.type === "vocab" ? "Write the meaning." : it.type === "tf" ? "True or false?" : it.type === "mc" ? "Circle: " + it.opts.join(" · ") : it.part === 7 ? "Tense · aspect · category of the underlined verb." : it.q;
+    const prompt = it.type === "match" ? "Match: " + MATCH_OPTS.join(" · ") : it.type === "vocab" ? "Write the meaning." : it.type === "tf" ? "True or false?" : it.type === "mc" ? "Circle: " + it.opts.join(" · ") : it.part === 7 ? (MATT ? "Tense · aspect · category of the underlined verb." : it.q) : it.q;
     const col = r.got >= r.max ? "ok" : r.got > 0 ? "part" : "bad";
     body = `<div class="wcard"><div class="wtag">${it.id} · ${PARTS[it.part].name}</div><div class="wq">${esc(prompt)}</div>${it.g ? `<div class="g">${it.g}</div>` : ""}
       <div class="score" style="color:var(--${col})">${r.got} / ${r.max}${r.over ? ' <span style="font-size:13px;color:var(--mute);font-weight:400">(changed by you)</span>' : ""}</div>

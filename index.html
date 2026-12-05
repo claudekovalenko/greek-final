@@ -108,6 +108,8 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
 .breakdown div { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--line); }
 .takeit { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); background: var(--card);
   border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 14px; margin: 4px 0 10px; }
+.finals { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+.finals a { text-align: center; padding: 10px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); color: var(--accent); font-weight: 800; text-decoration: none; }
 .takeit span:first-child { font-size: 26px; } .takeit small { color: var(--mute); }
 </style>
 </head>
@@ -126,8 +128,8 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
     <button data-m="all">Study all</button>
   </div>
   <p class="hint" id="modeHint"></p>
-  <a class="takeit" href="sample-final.html"><span>📝</span><span><b>Take sample final 1</b><br><small>Midterm format · fill it in · graded at the end</small></span></a>
-  <a class="takeit" href="sample-final.html?n=2" style="margin-top:8px"><span>🆕</span><span><b>Take sample final 2</b><br><small>All new questions · same format and points</small></span></a>
+  <div class="takeit" style="display:block"><b>📝 Sample finals</b> <small>· midterm format · fill it in · graded at the end</small>
+    <div class="finals"><a href="sample-final.html?n=1">1</a><a href="sample-final.html?n=2">2</a><a href="sample-final.html?n=3">3</a><a href="sample-final.html?n=4">4</a><a href="sample-final.html?n=5">5</a><a href="sample-final.html?n=6">6</a></div></div>
   <div id="install" class="hint" style="display:none"></div>
   <div class="chips" id="srcChips"></div>
   <div class="chips" id="optChips"></div>
@@ -154,7 +156,7 @@ const label = (c) => c.part ? `Part ${c.part}` : c.src === "Mid" ? "Midterm" : i
 const PARTS = { 1: "Vocabulary (25 pts)", 2: "Categories (35 pts)", 3: "Translation & Parsing (32 pts)", 4: "Classification (20 pts)",
   5: "Sentence Diagram", 6: "Chapter 7–10 Items (9 pts)", 7: "Further Classification (18 pts)", 8: "Extra Credit" };
 const HINT = {
-  final: "Laid out like the midterm, ~70 questions, new every time. About ¾ from ch. 6–10 (quizzes 7–10), ¼ from before the midterm.",
+  final: "Laid out like the midterm, ~70 questions, new every time. About ¾ from ch. 7–10 (quizzes 7–10), the rest from ch. 2–6 and 12.",
   quiz: "Every quiz and the midterm, word for word. Pick which ones.",
   all: "Every quiz and midterm question, shuffled. Quizzes 7–10 come up three times as often.",
 };
