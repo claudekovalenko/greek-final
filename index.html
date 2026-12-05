@@ -178,10 +178,13 @@ function draw(pool, n, used) {
   free.sort((a, b) => (misses["x|" + key(b)] ? 1 : 0) - (misses["x|" + key(a)] ? 1 : 0));
   const out = free.slice(0, n); out.forEach((x) => used.add(key(x))); return out;
 }
-const split = (pool, n, recentShare) => {
-  const used = new Set(), r = Math.round(n * recentShare);
+// Weighting: ch. 7–10 (quizzes 7–10) up front, then some ch. 12, then the rest of ch. 2–6 and the midterm.
+const is12 = (x) => x.ch === 12 || x.from === "Q6" || x.from === "ch. 12";
+const split = (pool, n, recentShare, share12 = 0.1) => {
+  const used = new Set(), r = Math.round(n * recentShare), t = Math.max(n > 4 ? 1 : 0, Math.round(n * share12));
   const a = draw(pool.filter((x) => x.recent), r, used);
-  return shuffle([...a, ...draw(pool.filter((x) => !x.recent), n - a.length, used)]);
+  const b = draw(pool.filter((x) => !x.recent && is12(x)), Math.min(t, n - a.length), used);
+  return shuffle([...a, ...b, ...draw(pool.filter((x) => !x.recent && !is12(x)), n - a.length - b.length, used)]);
 };
 const isVerb = (a) => /^I /.test(a);
 function others(v, n) {

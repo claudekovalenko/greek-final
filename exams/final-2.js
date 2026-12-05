@@ -1,7 +1,7 @@
 // Sample final 2 — all new questions, same layout and points as sample final 1.
 (window.EXAMS ??= {})[2] = {
-  title: "GREK 6003: Final Exam — Practice 2", sub: "Second sample exam · new questions · Ch. 6–10 with review",
-  store: "sample-final-2:v1", pdf: "print/Practice_Final_2_Exam.pdf", keyPdf: "print/Practice_Final_2_Answer_Key.pdf",
+  title: "GREK 6003: Final Exam — Practice 2", sub: "Second sample exam · ch. 7–10 up front, with review of ch. 2–6 and 12",
+  store: "sample-final-2:v2", pdf: "print/Practice_Final_2_Exam.pdf", keyPdf: "print/Practice_Final_2_Answer_Key.pdf",
   build(add, u) {
     // ── 1. Vocabulary ──
     [["ἁγιάζω", "I sanctify, make holy, reverence", ["sanctif*", "holy", "consecrat*", "reverenc*", "hallow*"]],
@@ -12,7 +12,7 @@
      ["μετανοέω", "I repent", ["repent*", "change mind", "turn"]],
      ["ἀποκαλύπτω", "I reveal, uncover", ["reveal*", "uncover*", "disclos*", "unveil*"]],
      ["χαρίζομαι", "I give freely, graciously give; forgive", ["give*", "gave", "grant*", "forgiv*", "gracious*", "free*"]],
-     ["ἀπώλεια, ἡ", "destruction, ruin", ["destruction", "destroy*", "ruin*", "perdition", "loss", "waste"]],
+     ["χωρίς (+ gen.)", "without, apart from (review)", ["without", "apart", "separate*", "besides"]],
      ["πειράζω", "I test, tempt (review)", ["test*", "tempt*", "try", "tri*"]]]
       .forEach(([g, key, terms], i) => add(1, { id: `1.1.${i + 1}`, type: "vocab", g, key, rub: [terms] }));
     [["κοιμάω", "5"], ["κατηγορέω", "1"], ["μνημονεύω", "2"], ["ταράσσω", "4"], ["περιτέμνω", "3"]]
@@ -20,28 +20,28 @@
     const MATCH_OPTS = ["1. I accuse", "2. I remember", "3. I circumcise", "4. I stir up, disturb, trouble", "5. I fall asleep, die"];
     [["σήμερον means tomorrow", "FALSE", "σήμερον = today. Tomorrow is αὔριον / ἐπαύριον."], ["ἰχθύς means fish", "TRUE", ""],
      ["κενός means full", "FALSE", "κενός = empty, vain. Full is πλήρης."], ["τίκτω means I give birth to", "TRUE", ""],
-     ["πολλάκις means rarely", "FALSE", "πολλάκις = often, many times (πολύς, “much”)."]]
+     ["δικαιόω means I justify, declare righteous (review)", "TRUE", ""]]
       .forEach(([g, key, note], i) => add(1, { id: `1.3.${i + 1}`, type: "tf", g, key, note }));
     [["γενεά", ["Generation", "Gate", "Gift", "Grave"], "Generation"], ["ξύλον", ["Stone", "Wood", "Water", "Wine"], "Wood"],
      ["τρέχω", ["I run", "I weep", "I hide", "I wash"], "I run"], ["ἀναχωρέω", ["I approach", "I withdraw", "I remain", "I enter"], "I withdraw"],
-     ["στέφανος", ["Crown", "Robe", "Staff", "Ring"], "Crown"]]
+     ["σεαυτοῦ (review)", ["Yourself", "Himself", "Myself", "Ourselves"], "Yourself"]]
       .forEach(([g, opts, key], i) => add(1, { id: `1.4.${i + 1}`, type: "mc", g, opts, key }));
 
     // ── 2. Categories ──
     add(2, { id: "2.1", pts: 6, q: "Name the six categories of the perfect tense.", key: "Intensive · Consummative · Dramatic · Present State · Gnomic · Iterative",
       rub: [["intensive"], ["consummative", "extensive"], ["dramatic"], ["present state", "state"], ["gnomic"], ["iterative"]], clue: "Result · Deed · Vivid · Know · Always · Again." });
-    add(2, { id: "2.2", pts: 3, q: "Name the three categories of the pluperfect.", key: "Intensive · Consummative · Past State",
-      rub: [["intensive"], ["consummative", "extensive"], ["past state", "state"]], clue: "The perfect's first two (Result · Deed) plus Knew — the state standing in the past." });
+    add(2, { id: "2.2", pts: 3, q: "Name the three uses of the middle voice. (review, ch. 6)", key: "Reflexive Middle · Middle of Special Interest · Permissive Middle",
+      rub: [["reflexive"], ["interest", "special", "indirect"], ["permissive"]], clue: "To me · For me · Let me — the middle always has the subject in it." });
     add(2, { id: "2.3", pts: 5, q: "Name the five uses of the present that are NOT about ongoing action now.", key: "Instantaneous · Historical · Tendential · Futuristic · Perfective",
       rub: [["instantaneous", "aoristic"], ["historical", "historic"], ["tendential", "conative"], ["futuristic"], ["perfective"]], clue: "Said · Then · Trying · Will · Have — the present “lent out”." });
     add(2, { id: "2.4", pts: 4, q: "Name the four uses of the aorist that are not about the past.", key: "Gnomic · Epistolary · Futuristic · Dramatic",
       rub: [["gnomic"], ["epistolary"], ["futuristic", "proleptic"], ["dramatic"]], clue: "Always · Letter · Not yet · Just now — the aorist without a date on it." });
-    add(2, { id: "2.5", pts: 7, q: "Name the three kinds of factors for interpreting an imperative, and the two options under each.",
+    add(2, { id: "2.5", pts: 6, q: "Name the three kinds of factors for interpreting an imperative, and the two options under each.",
       key: "Lexical — determination · influence\nGrammatical — specific occasion (aorist) · general behaviour (present)\nContextual — prayers & narratives (aorist) · epistles (present)",
-      rub: [["lexical"], ["grammatical"], ["contextual", "context"], ["determination", "determin*"], ["influence"], ["specific", "occasion"], ["general", "behavio*"], ["prayer*", "narrative*"], ["epistle*", "letter*"]], need: 7,
+      rub: [["lexical"], ["grammatical"], ["contextual", "context"], ["determination", "determin*"], ["influence"], ["specific", "occasion"], ["general", "behavio*"], ["prayer*", "narrative*"], ["epistle*", "letter*"]], need: 6,
       clue: "Lexical: Locked · Leaning. Grammatical: Once · Always. Contextual: prayers and stories go aorist, letters go present." });
-    add(2, { id: "2.6", pts: 2, q: "Name the two kinds of adjectival participles.", key: "Attributive · Substantival",
-      rub: [["attributive"], ["substantival", "substantive"]], clue: "Describes a noun, or IS the noun." });
+    add(2, { id: "2.6", pts: 3, q: "Name the three things a prepositional phrase can do. (review, ch. 12)", key: "Adverbial · Adjectival · Substantival",
+      rub: [["adverbial", "adverb"], ["adjectival", "adjective"], ["substantival", "substantive", "noun"]], clue: "How · Which · What — hangs on a verb, hangs on a noun, or is the noun." });
     add(2, { id: "2.7", pts: 8, q: "Name the eight kinds of adverbial participles.", key: "Temporal · Manner · Means · Cause · Condition · Concession · Purpose · Result",
       rub: [["temporal", "time"], ["manner"], ["means"], ["cause", "causal"], ["condition", "conditional"], ["concession", "concessive"], ["purpose"], ["result"]],
       clue: "Eight questions about the main verb: when · how · by what · why · if · although · in order to · with what result." });
@@ -67,27 +67,20 @@
       clue: "-στάς is the 2nd aorist participle of ἵστημι (like στάς). ἀνα- + ἵστημι = ἀνίστημι, “I rise.” It agrees with the subject “he” → nominative masculine singular." });
 
     // ── 4. Classification ──
-    const TR4 = ["Our lamps are going out.", "Look, for three years I have been coming looking for fruit on this fig tree.", "Child, your sins are forgiven.",
-      "For which of these works are you trying to stone me?", "And they kept coming to him from everywhere.", "But he was sleeping.", "She will give birth to a son.",
-      "Lord, to whom shall we go?", "This temple was built in forty-six years.", "The grass withers and the flower falls.", "whom I am sending to you for this very purpose",
-      "I know him.", "For Jesus knew from the beginning who they were who did not believe.", "And when he got out, he saw a great crowd.",
-      "She brought her owners much profit by fortune-telling.", "Although he was a Son, he learned obedience from what he suffered.",
-      "And as they were going out from Jericho, a great crowd followed him.", "I do not stop giving thanks for you.", "He came to him by night.", "On the third day he will be raised."];
-    const CID4 = ["pres-progressive", "pres-durative", "pres-instantaneous", "pres-tendential", "impf-iterative", "impf-progressive", "fut-predictive", "fut-deliberative",
-      "aor-constative", "aor-gnomic", "aor-epistolary", "perf-present-state", "plupf-past-state", "p:temporal", "p:means", "p:concession", "p:genitive absolute", "p:complementary",
-      "genitive-time-place", "dative-time"];
+    const TR4 = ["Our lamps are going out.", "Look, for three years I have been coming looking for fruit on this fig tree.", "Child, your sins are forgiven.", "For which of these works are you trying to stone me?", "And they kept coming to him from everywhere.", "For God so loved the world that he gave his only Son.", "She will give birth to a son.", "Let us love one another.", "This temple was built in forty-six years.", "The grass withers and the flower falls.", "whom I am sending to you for this very purpose", "that you love one another as I have loved you", "For Jesus knew from the beginning who they were who did not believe.", "And when he got out, he saw a great crowd.", "She brought her owners much profit by fortune-telling.", "Although he was a Son, he learned obedience from what he suffered.", "And as they were going out from Jericho, a great crowd followed him.", "I do not stop giving thanks for you.", "He came to him by night.", "On the third day he will be raised."];
+    const CID4 = ["pres-progressive", "pres-durative", "pres-instantaneous", "pres-tendential", "impf-iterative", "conj-result", "fut-predictive", "mood-subj-hortatory", "aor-constative", "aor-gnomic", "aor-epistolary", "pron-reciprocal", "plupf-past-state", "p:temporal", "p:means", "p:concession", "p:genitive absolute", "p:complementary", "genitive-time-place", "dative-time"];
     [["αἱ λαμπάδες ἡμῶν *σβέννυνται*", "Progressive present — “are going out” right now. (Matt 25:8)", [["progressive", "descriptive"]], "Happening as they speak — the lamps are going out now → progressive."],
      ["ἰδοὺ τρία ἔτη ἀφ᾽ οὗ *ἔρχομαι* ζητῶν καρπόν", "Durative present — began in the past and is still going: “I have been coming.” (Luke 13:7)", [["durative", "extending"]], "“For three years … up to now”: a present reaching back into the past → durative. English needs “have been …”."],
      ["τέκνον, *ἀφίενταί* σου αἱ ἁμαρτίαι", "Instantaneous present — done in the moment of saying it. (Mark 2:5)", [["instantaneous", "aoristic", "performative"]], "Jesus forgives by saying the words — the act and the speech are one moment → instantaneous."],
      ["διὰ ποῖον αὐτῶν ἔργον ἐμὲ *λιθάζετε*;", "Tendential present — “are you trying to stone me?” (John 10:32)", [["tendential", "conative", "trying", "attempt*"]], "They have not stoned him — they are trying to → tendential."],
      ["καὶ *ἤρχοντο* πρὸς αὐτὸν πάντοθεν", "Iterative imperfect — they kept coming. (Mark 1:45)", [["iterative", "customary", "repeated", "kept"]], "People arriving again and again “from everywhere” → repeated → iterative."],
-     ["αὐτὸς δὲ *ἐκάθευδεν*", "Progressive imperfect — “he was sleeping.” (Matt 8:24)", [["progressive", "descriptive"]], "The storm breaks WHILE he is asleep — action in progress in the past → progressive."],
+     ["οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, *ὥστε* τὸν υἱὸν τὸν μονογενῆ ἔδωκεν (review)", "Result conjunction — “so that” he gave his Son. (John 3:16)", [["result"]], "ὥστε + what followed from the love → result. (ἵνα would be purpose.)"],
      ["*τέξεται* δὲ υἱόν", "Predictive future — “she will give birth to a son.” (Matt 1:21)", [["predictive"]], "The angel tells what will happen → predictive."],
-     ["κύριε, πρὸς τίνα *ἀπελευσόμεθα*;", "Deliberative future — “to whom shall we go?” (John 6:68)", [["deliberative"]], "A real question about what to do → deliberative."],
+     ["*ἀγαπῶμεν* ἀλλήλους (review)", "Hortatory subjunctive — “let us love.” (1 John 4:7)", [["hortatory", "exhortation", "let us"]], "First person plural subjunctive, no ἵνα in sight → “let us …” → hortatory."],
      ["τεσσεράκοντα καὶ ἓξ ἔτεσιν *οἰκοδομήθη* ὁ ναὸς οὗτος", "Constative aorist — 46 years of building told as one whole. (John 2:20)", [["constative", "global", "complexive", "whole"]], "A long process summed up in a single word → constative."],
      ["*ἐξηράνθη* ὁ χόρτος καὶ τὸ ἄνθος ἐξέπεσεν", "Gnomic aorist — a timeless truth: “the grass withers.” (1 Pet 1:24)", [["gnomic", "timeless", "universal"]], "Grass always withers — a proverb, not a past event → gnomic."],
      ["ὃν *ἔπεμψα* πρὸς ὑμᾶς εἰς αὐτὸ τοῦτο", "Epistolary aorist — “whom I am sending.” (Eph 6:22)", [["epistolary"]], "Paul writes from the reader's point of view: by the time they read it, he “sent” Tychicus → epistolary."],
-     ["ἐγὼ *οἶδα* αὐτόν", "Present state perfect — οἶδα is a perfect with present meaning: “I know.” (John 7:29)", [["present state", "state", "present"]], "οἶδα has a perfect form but means “I know” → present state perfect."],
+     ["ἵνα ἀγαπᾶτε *ἀλλήλους* καθὼς ἠγάπησα ὑμᾶς (review)", "Reciprocal pronoun — “one another.” (John 15:12)", [["reciprocal"]], "ἀλλήλων / ἀλλήλοις / ἀλλήλους = each other → reciprocal."],
      ["*ᾔδει* γὰρ ἐξ ἀρχῆς ὁ Ἰησοῦς τίνες εἰσὶν οἱ μὴ πιστεύοντες", "Past state pluperfect — ᾔδει, “he knew.” (John 6:64)", [["past state", "state", "past"]], "The pluperfect of οἶδα — the knowing stood in the past → past state."],
      ["καὶ *ἐξελθὼν* εἶδεν πολὺν ὄχλον", "Adverbial — temporal: WHEN / after he got out. (Mark 6:34)", [["temporal", "time", "when", "after"]], "Ask “when did he see the crowd?” — when he got out of the boat → temporal. Aorist participle before the main verb = “after”."],
      ["ἐργασίαν πολλὴν παρεῖχεν τοῖς κυρίοις αὐτῆς *μαντευομένη*", "Adverbial — means: BY fortune-telling. (Acts 16:16)", [["means", "by"]], "How did she make the money? BY fortune-telling → means."],

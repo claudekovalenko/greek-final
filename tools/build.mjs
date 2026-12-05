@@ -13,7 +13,7 @@ const QUIZ = [...local.EARLY, ...local.RECENT, ...local.MID];
 const RECENT = (src) => /^Q(7|8|9|10)$/.test(src);
 const strip = (s) => s.replace(/<[^>]+>/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(',')[0].trim();
 const chOf = (c) => +((c.tags || []).map((t) => /^ch-(\d+)$/.exec(t)?.[1]).find(Boolean) || 0);
-const isNew = (ch) => ch >= 6 && ch <= 11; // after the midterm (it covered ch. 2–5 and 12)
+const isNew = (ch) => ch >= 7 && ch <= 10; // the front-loaded chapters (quizzes 7–10); ch. 2–6 and 12 are review
 
 // ── Vocab ──
 const vocab = [], seen = new Set();
