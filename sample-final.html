@@ -73,6 +73,7 @@ body.key .preonly { display: none; }
 .wbox b.l { display: block; font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); margin-bottom: 2px; white-space: normal; }
 .wbox.mine { background: color-mix(in srgb, var(--paper) 85%, var(--mute)); }
 .wbox.how { background: color-mix(in srgb, var(--paper) 82%, var(--part)); white-space: normal; }
+.wbox.hook { background: color-mix(in srgb, var(--paper) 84%, var(--ok)); white-space: normal; }
 .chipz { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chipz span { font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1.5px solid; }
 .chipz .y { border-color: var(--ok); color: var(--ok); } .chipz .n { border-color: var(--bad); color: var(--bad); }
@@ -100,6 +101,7 @@ body.key .preonly { display: none; }
 <div class="paper" id="paper"></div>
 <div id="walk"></div>
 <script src="bank.js"></script>
+<script src="hooks.js"></script>
 <script src="exams/final-1.js"></script>
 <script src="exams/final-2.js"></script>
 <script src="exams/final-3.js"></script>
@@ -111,6 +113,14 @@ body.key .preonly { display: none; }
 // Every item: id, part, type, pts, key (the answer), rub (groups of accepted
 // words; each group found earns its share), need (groups for full marks,
 // default all), clue (how to spot it), note (why).
+const hstrip = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/\(.*?\)/g, "").split(" means ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(",")[0].trim();
+function hookOf(it) {
+  if (it.part !== 1 || !window.HOOKS_BY) return null;
+  const g = it.type === "mc" && !/[\u0370-\u03ff\u1f00-\u1fff]/.test(it.g || "") ? it.key : it.g;
+  return HOOKS_BY[hstrip(g)] || null;
+}
+const hookLine = (it) => { const h = hookOf(it); return h ? "\n" + h.icon + " " + h.mn : ""; };
+const hookBox = (it) => { const h = hookOf(it); return h ? `<div class="wbox hook"><b class="l">Memory hook</b>${esc(h.icon)} ${esc(h.mn)}</div>` : ""; };
 const u = (s) => s.replace(/\*([^*]+)\*/g, "<u>$1</u>");
 const PARTS = {
   1: { name: "Vocabulary", pts: 25, how: "Do every word you know first, then come back.\nMultiple choice and true/false: rule options out by part of speech — verbs are glossed “I …”, nouns aren't.\nMatching: start with the pairs you're sure of; the last ones fall out." },
@@ -182,13 +192,13 @@ function paper() {
   head(1);
   const v = of(1), w = v.filter((x) => x.type === "vocab");
   h.push(`<h3>1.1 Write the correct meaning next to the vocab word</h3><table>`);
-  for (let i = 0; i < w.length; i += 2) h.push(`<tr>${[w[i], w[i + 1]].map((it) => `<td>${badge(it)}<span class="g">${it.g}</span><input class="fill" data-id="${it.id}" value="${esc(A[it.id])}" placeholder="meaning" autocomplete="off" autocapitalize="off">${kb(it.key)}</td>`).join("")}</tr>`);
+  for (let i = 0; i < w.length; i += 2) h.push(`<tr>${[w[i], w[i + 1]].map((it) => `<td>${badge(it)}<span class="g">${it.g}</span><input class="fill" data-id="${it.id}" value="${esc(A[it.id])}" placeholder="meaning" autocomplete="off" autocapitalize="off">${kb(it.key + hookLine(it))}</td>`).join("")}</tr>`);
   h.push(`</table><h3>1.2 Matching</h3><table>`);
-  v.filter((x) => x.type === "match").forEach((it, i) => h.push(`<tr><td>${badge(it)}<span class="g">${it.g}</span> <select class="fill" data-id="${it.id}"><option value="">#</option>${[1, 2, 3, 4, 5].map((n) => `<option ${A[it.id] == n ? "selected" : ""}>${n}</option>`).join("")}</select>${kb("→ " + it.key)}</td><td>${MATCH_OPTS[i]}</td></tr>`));
+  v.filter((x) => x.type === "match").forEach((it, i) => h.push(`<tr><td>${badge(it)}<span class="g">${it.g}</span> <select class="fill" data-id="${it.id}"><option value="">#</option>${[1, 2, 3, 4, 5].map((n) => `<option ${A[it.id] == n ? "selected" : ""}>${n}</option>`).join("")}</select>${kb("→ " + it.key + hookLine(it))}</td><td>${MATCH_OPTS[i]}</td></tr>`));
   h.push(`</table><h3>1.3 True or False: Circle the correct answer</h3><table>`);
-  v.filter((x) => x.type === "tf").forEach((it) => h.push(`<tr><td>${badge(it)}<b class="g" style="font-size:17px">${it.g}</b>${kb(it.key + (it.note ? " — " + it.note : ""))}</td><td style="text-align:center;width:38%;white-space:nowrap">${circ(it.id, "TRUE")} or ${circ(it.id, "FALSE")}</td></tr>`));
+  v.filter((x) => x.type === "tf").forEach((it) => h.push(`<tr><td>${badge(it)}<b class="g" style="font-size:17px">${it.g}</b>${kb(it.key + (it.note ? " — " + it.note : "") + hookLine(it))}</td><td style="text-align:center;width:38%;white-space:nowrap">${circ(it.id, "TRUE")} or ${circ(it.id, "FALSE")}</td></tr>`));
   h.push(`</table><h3>1.4 Multiple Choice: Circle the correct answer</h3><table>`);
-  v.filter((x) => x.type === "mc").forEach((it) => h.push(`<tr><td>${badge(it)}<b class="g" style="font-size:17px">${it.g}</b>${kb(it.key)}</td><td><div class="opts">${it.opts.map((o) => circ(it.id, o)).join("")}</div></td></tr>`));
+  v.filter((x) => x.type === "mc").forEach((it) => h.push(`<tr><td>${badge(it)}<b class="g" style="font-size:17px">${it.g}</b>${kb(it.key + hookLine(it))}</td><td><div class="opts">${it.opts.map((o) => circ(it.id, o)).join("")}</div></td></tr>`));
   h.push(`</table>`);
   for (const p of [2, 3, 4, 5, 6, 7, 8]) {
     head(p);
@@ -299,6 +309,7 @@ function walk() {
       <div class="wbox mine"><b class="l">Your answer</b>${mine ? esc(mine) : "<i>(blank)</i>"}${chips}</div>
       <div class="wbox ${it.diag ? "diag" : ""}"><b class="l">Answer</b>${esc(it.key)}</div>
       ${it.tr ? `<div class="wbox"><b class="l">Translation</b>${esc(it.tr)}</div>` : ""}
+      ${hookBox(it)}
       ${explainIt(it)}
       ${it.note ? `<div class="wbox how"><b class="l">Why</b>${esc(it.note)}</div>` : ""}
       ${it.clue ? `<div class="wbox how"><b class="l">How to spot it</b>${esc(it.clue)}</div>` : ""}
