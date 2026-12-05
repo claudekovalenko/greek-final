@@ -149,7 +149,7 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
 // Textbook exercises: one card per exercise, all its underlined verbs answered together.
 const ul = (g) => g.replace(/\*([^*]+)\*/g, "<u>$1</u>");
 const useDef = (v) => { const e = v.k && window.BANK && BANK.ptcExpl[v.k]; return e ? `<div class="note" style="margin:-4px 0 10px">📘 <b>${esc(e.name)}</b>: ${esc(e.eli5)} <i>${esc(e.spotIt || "")}</i></div>` : ""; };
-const vline = (v) => v.use ? `${v.w} — ${v.use} · ${v.parse}` : `${v.w} — ${v.tense} · ${v.aspect}${v.telic ? ` · ${v.telic} · default: ${v.def}` : ""}`;
+const vline = (v) => v.use ? `${v.w} — ${v.use}${v.parse ? " · " + v.parse : ""}` : `${v.w} — ${v.tense} · ${v.aspect}${v.telic ? ` · ${v.telic} · default: ${v.def}` : ""}`;
 const BOOKCARDS = BOOK.ITEMS.map((ex) => ({ src: "B" + ex.ch, sec: "Book exercise", n: ex.n, p: BOOK.INSTR[ex.type], g: ul(ex.g) + ` (${ex.ref})`,
   a: ex.verbs.map((v) => `${vline(v)}\n   ${v.note}`).join("\n"),
   note: "Translation: " + ex.tr, how: BOOK.HOW[ex.type], verbs: ex.verbs, id: `B${ex.ch}|${ex.n}` }));
@@ -317,7 +317,7 @@ const kind = (c) => c.match || c.opts ? "auto" : c.part === 1 || /means…$|^Wri
 function rubric(c) {
   const a = c.a || "", k = kind(c);
   if (c.verbs) { const GEN = ["present","imperfect","future","aorist","perfect","pluperfect","adverbial","state","of"];
-    const groups = c.verbs.flatMap((v) => v.use ? [[norm(v.tense)], ...norm(v.use.replace(/\(.*?\)/g, "")).split(" ").filter((w) => w && !GEN.includes(w) && !/^\W*$/.test(w)).map((w) => [w])] : [[norm(v.tense.split(" ")[0])], [norm(v.aspect)]]);
+    const groups = c.verbs.flatMap((v) => !v.tense && v.use ? norm(v.use.replace(/\(.*?\)/g, "")).split(" ").filter((w) => w && !["of","as","an","a","used","particle"].includes(w)).map((w) => [w]) : v.use ? [[norm(v.tense)], ...norm(v.use.replace(/\(.*?\)/g, "")).split(" ").filter((w) => w && !GEN.includes(w) && !/^\W*$/.test(w)).map((w) => [w])] : [[norm(v.tense.split(" ")[0])], [norm(v.aspect)]]);
     return { groups, need: groups.length }; }
   if (k === "vocab") return { groups: [a.split(/[,;]/).flatMap((m) => sig(m.replace(/^I /, "")))], need: 1 };
   if (k === "list") { const items = a.replace(/^.*?:/gm, "").split(/·|\n/).map((x) => sig(x)).filter((x) => x.length); return { groups: items.map((x) => [x.find((w) => w.length > 4) || x[0]]), need: items.length }; }
@@ -353,6 +353,7 @@ function explain(c) {
 const trOf = (c) => c.tr || (c.g && (TRMAP[c.g] || TRMAP[plainG(c.g)])) || "";
 function hintFor(c) {
   const k = kind(c), a = c.a || "";
+  if (c.src === "B12") return { t: "Pick from", body: "Pronoun: personal · intensive · identical (same) · near / far demonstrative · relative · interrogative · indefinite · reflexive · reciprocal\nPrepositional phrase: adverbial · adjectival · substantival\nAdverb: time · degree · manner · place · used as a noun / adjective\nParticle: negation · mood · connection · intensification · attention" };
   if (c.verbs && c.verbs[0].use) { const ts = [...new Set(c.verbs.map((v) => v.tense))];
     const menu = c.src === "B10" ? "attributive · substantival · temporal · means · manner · cause · condition · concession · purpose · result · attendant circumstance · genitive absolute · imperatival · pleonastic · complementary · indirect discourse · periphrastic"
       : ts.map((t) => `${t}: ` + Object.entries(BOOK.USES).filter(([k]) => k.startsWith({ present: "pres", imperfect: "impf", future: "fut", aorist: "aor", perfect: "perf", pluperfect: "plpf" }[t] + "-")).map(([, u]) => u.name.split(" ")[0].toLowerCase()).join(" · ")).join("\n");

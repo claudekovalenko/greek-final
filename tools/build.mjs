@@ -139,6 +139,7 @@ const ASP = { present: 'imperfective', imperfect: 'imperfective', aorist: 'perfe
 const only = (g, w) => g.replace(`<u>${w}</u>`, '§').replace(/<u>(.*?)<\/u>/g, '$1').replace('§', `<u>${w}</u>`);
 for (const ex of BOOK.ITEMS) for (const v of ex.verbs) {
   const g = ex.g.replace(/\*([^*]+)\*/g, '<u>$1</u>');
+  if (!v.tense) { classify.push({ g: only(g, v.w) + ` (${ex.ref})`, p: 'Identify the underlined word and its specific use.', a: v.use, note: v.note, tr: ex.tr, ex: BOOK.USES[v.k], recent: false, ch: ex.ch, from: `Book ch. ${ex.ch}`, book: true, use: v.use }); continue; }
   const t = v.tense.split(' ')[0], aspect = v.aspect || ASP[t], fin = v.fin ?? ex.type === 'C';
   further.push({ g: only(g, v.w) + ` (${ex.ref})`, a: `${t} → ${aspect} aspect · ${fin ? 'finite' : 'non-finite'}`,
     note: [v.telic ? `${v.telic}; default form: ${v.def}` : '', v.use ? `${v.use}.` : '', v.note].filter(Boolean).join(' — '), recent: ex.ch >= 7 && ex.ch <= 10, from: `Book ch. ${ex.ch}`, book: true });
