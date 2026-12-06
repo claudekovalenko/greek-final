@@ -102,6 +102,7 @@ body.key .preonly { display: none; }
 <div id="walk"></div>
 <script src="bank.js"></script>
 <script src="hooks.js"></script>
+<script src="mem.js"></script>
 <script src="exams/final-1.js"></script>
 <script src="exams/final-2.js"></script>
 <script src="exams/final-3.js"></script>
@@ -277,9 +278,10 @@ function explainIt(it) {
   if (!it.cid || !window.BANK) return "";
   const p = it.cid.startsWith("p:"), e = p ? BANK.ptcExpl[it.cid.slice(2)] : BANK.concepts[it.cid];
   if (!e) return "";
+  const cardId = p ? (e.mid && !e.mid.startsWith("set:") ? e.mid : "") : it.cid;
   return `<div class="wbox how"><b class="l">What “${esc(e.name)}” means</b>${esc(e.eli5)}${e.spotIt ? `<div style="margin-top:6px"><b>How to spot it:</b> ${esc(e.spotIt)}</div>` : ""}
-    ${p ? `<div style="font-size:13px;color:var(--mute);margin-top:6px">From the textbook’s summary tables (not in the Concepts app yet).</div>`
-      : `<a style="display:block;margin-top:8px;font-weight:700;color:var(--accent);text-decoration:none" href="${CONCEPTS_URL}?from=${encodeURIComponent(location.href.split("#")[0])}#/card/${it.cid}" target="_blank" rel="noopener">Open “${esc(e.name)}” in the Concepts app →</a>`}</div>`;
+    ${memHTML(e)}${!cardId ? ""
+      : `<a style="display:block;margin-top:8px;font-weight:700;color:var(--accent);text-decoration:none" href="${CONCEPTS_URL}?from=${encodeURIComponent(location.href.split("#")[0])}#/card/${cardId}" target="_blank" rel="noopener">Open “${esc(e.name)}” in the Concepts app →</a>`}</div>`;
 }
 function walk() {
   const s = steps[at], W = $("walk");

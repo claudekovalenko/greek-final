@@ -147,7 +147,30 @@ for (const ex of BOOK.ITEMS) for (const v of ex.verbs) {
     ex: BOOK.USES[v.k] || PTC_EXPL[v.k], recent: true, ch: ex.ch, from: `Book ch. ${ex.ch}`, book: true, use: v.use, parse: v.parse });
 }
 for (const d of BOOK.DEFS) defs.push({ p: d.p, a: d.a, from: `Book ch. ${d.ch}`, recent: d.ch >= 7 && d.ch <= 10 });
-const BANK = { vocab, cats, classify, concepts, ptcExpl, parse, translate, further, diagram, defs, ec };
+// ── Memory: each concept's peg word, its hook, and the list it belongs to (from the Concepts app) ──
+const ALIAS = { 'plpf-intensive': 'plupf-intensive', 'plpf-consummative': 'plupf-consummative', 'plpf-past-state': 'plupf-past-state',
+  'pron-near-dem': 'pron-demonstrative', 'pron-far-dem': 'pron-demonstrative', 'pp-adverbial': 'prep-adverbial', 'pp-adjectival': 'prep-adjectival',
+  'pp-substantival': 'prep-substantival', 'adv-noun-adj': 'adv-as-noun', 'part-negation': 'particle-negation', 'part-mood': 'particle-mood',
+  'part-connection': 'particle-connection', 'part-intensification': 'particle-intensification', 'part-attention': 'particle-attention',
+  temporal: 'ptc-temporal', manner: 'ptc-manner', means: 'ptc-means', cause: 'ptc-cause', condition: 'ptc-condition', concession: 'ptc-concession',
+  purpose: 'ptc-purpose', result: 'ptc-result', attendant: 'ptc-attendant', redundant: 'ptc-pleonastic', 'genitive absolute': 'ptc-gen-absolute',
+  imperatival: 'ptc-imperatival', 'indirect discourse': 'ptc-indirect-discourse', complementary: 'ptc-complementary', attributive: 'ptc-attributive',
+  substantival: 'ptc-substantival', adverbial: 'set:ptc-adverbial', periphrastic: 'set:periphrastic' };
+const CARD = Object.fromEntries(J.cards.map((c) => [c.id, c]));
+const mem = {};
+const setMem = (st) => ({ setName: st.name, master: st.masterMnemonic || '', masterWhy: st.masterMnemonicWhy || '',
+  groups: (st.groups || []).map((g) => ({ name: g.name, key: g.key || '', tiles: J.cards.filter((c) => c.group === g.id && c.tile && c.type !== 'rule').map((c) => [c.tile, c.short || c.name]) })) });
+for (const st of J.sets) mem['set:' + st.id] = { set: st.id, ...setMem(st) };
+for (const c of J.cards) if (c.tile && c.type !== 'rule') mem[c.id] = { set: c.set, tile: c.tile, mn: c.mnemonic || '', why: c.mnemonicWhy || '' };
+const midOf = (k) => { const m = ALIAS[k] || k; return mem[m] ? m : null; };
+for (const [k, e] of Object.entries(ptcExpl)) { const m = midOf(k); if (m) e.mid = m; }
+for (const [k, e] of Object.entries(concepts)) if (mem[k]) e.mid = k;
+const byName = Object.fromEntries(Object.values(ptcExpl).map((e) => [e.name, e.mid]));
+for (const x of classify) if (x.ex && !x.ex.mid && byName[x.ex.name]) x.ex = { ...x.ex, mid: byName[x.ex.name] };
+const usedSets = new Set(); for (const e of [...Object.values(ptcExpl), ...Object.values(concepts)]) if (e.mid) usedSets.add(mem[e.mid].set);
+for (const k of Object.keys(mem)) if (!usedSets.has(mem[k].set)) delete mem[k];
+console.log('memory:', Object.keys(mem).length, '· explanations without a peg:', [...Object.entries(ptcExpl), ...Object.entries(concepts)].filter(([, e]) => !e.mid).map(([k]) => k).join(' ') || 'none');
+const BANK = { vocab, cats, classify, concepts, ptcExpl, parse, translate, further, diagram, defs, ec, mem };
 fs.writeFileSync('bank.js', '// Built by tools/build.mjs — edit the sources, not this.\nwindow.BANK = ' + JSON.stringify(BANK) + ';\n');
 console.log(Object.entries(BANK).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `${k} ${v.length} (${v.filter((x) => x.recent).length} recent)`).join(' · '));
 

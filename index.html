@@ -144,11 +144,12 @@ select { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--
 <script src="book.js"></script>
 <script src="bank.js"></script>
 <script src="hooks.js"></script>
+<script src="mem.js"></script>
 <script src="sound.js"></script>
 <script>
 // Textbook exercises: one card per exercise, all its underlined verbs answered together.
 const ul = (g) => g.replace(/\*([^*]+)\*/g, "<u>$1</u>");
-const useDef = (v) => { const e = v.k && window.BANK && BANK.ptcExpl[v.k]; return e ? `<div class="note" style="margin:-4px 0 10px">📘 <b>${esc(e.name)}</b>: ${esc(e.eli5)} <i>${esc(e.spotIt || "")}</i></div>` : ""; };
+const useDef = (v) => { const e = v.k && window.BANK && BANK.ptcExpl[v.k]; return e ? `<div class="note" style="margin:-4px 0 10px">📘 <b>${esc(e.name)}</b>: ${esc(e.eli5)} <i>${esc(e.spotIt || "")}</i>${memHTML(e)}</div>` : ""; };
 const vline = (v) => v.use ? `${v.w} — ${v.use}${v.parse ? " · " + v.parse : ""}` : `${v.w} — ${v.tense} · ${v.aspect}${v.telic ? ` · ${v.telic} · default: ${v.def}` : ""}`;
 const BOOKCARDS = BOOK.ITEMS.map((ex) => ({ src: "B" + ex.ch, sec: "Book exercise", n: ex.n, p: BOOK.INSTR[ex.type], g: ul(ex.g) + ` (${ex.ref})`,
   a: ex.verbs.map((v) => `${vline(v)}\n   ${v.note}`).join("\n"),
@@ -347,8 +348,8 @@ function explain(c) {
   if (!src) return "";
   const e = src.cid ? BANK.concepts[src.cid] : src.ex; if (!e) return "";
   const link = src.cid ? `<a class="clink" href="${CONCEPTS_URL}?from=${encodeURIComponent(location.href.split("#")[0])}#/card/${src.cid}" target="_blank" rel="noopener">Open “${esc(e.name)}” in the Concepts app →</a>`
-    : `<div class="note">Ch. 10 participles aren't in the Concepts app yet.</div>`;
-  return `<div class="hook expl"><b>What “${esc(e.name)}” means</b>${esc(e.eli5)}${e.spotIt ? `<div style="margin-top:6px"><b>How to spot it</b>${esc(e.spotIt)}</div>` : ""}${link}</div>`;
+    : "";
+  return `<div class="hook expl"><b>What “${esc(e.name)}” means</b>${esc(e.eli5)}${e.spotIt ? `<div style="margin-top:6px"><b>How to spot it</b>${esc(e.spotIt)}</div>` : ""}${memHTML(e)}${link}</div>`;
 }
 const trOf = (c) => c.tr || (c.g && (TRMAP[c.g] || TRMAP[plainG(c.g)])) || "";
 function hintFor(c) {
