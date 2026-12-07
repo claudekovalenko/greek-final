@@ -96,6 +96,7 @@ body.key .preonly { display: none; }
 <div class="bar">
   <a href="./">← App</a>
   <button id="clearBtn">Clear</button>
+  <button id="shareBtn">Share</button>
   <a id="pdfLink" href="print/Practice_Final_Exam.pdf" target="_blank" rel="noopener">Print (PDF)</a>
 </div>
 <div class="paper" id="paper"></div>
@@ -256,6 +257,13 @@ function setGraded(on) {
 $("finish").onclick = () => { if (confirm("Finish the test and grade it?")) { setGraded(true); openWalk(); } };
 $("unfinish").onclick = () => setGraded(false);
 $("walkBtn").onclick = () => openWalk();
+$("shareBtn").onclick = async () => {
+  const url = location.origin + location.pathname + "?n=" + N, title = "GREK 6003 practice final " + N;
+  const text = title + " — take it on your phone; it grades itself and walks you through every answer.";
+  try { if (navigator.share) return await navigator.share({ title, text, url }); } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text + "\n" + url); $("shareBtn").textContent = "Link copied ✓"; } catch { prompt("Copy this link:", url); }
+  setTimeout(() => ($("shareBtn").textContent = "Share"), 2500);
+};
 $("clearBtn").onclick = () => { if (confirm("Clear all your answers and start over?")) { A = {}; saveA(); try { localStorage.removeItem(KEY + ":graded"); } catch {} location.reload(); } };
 try { if (localStorage.getItem(KEY + ":graded")) setGraded(true); } catch {}
 
