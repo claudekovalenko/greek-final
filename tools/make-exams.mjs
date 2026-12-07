@@ -1,4 +1,4 @@
-// Builds sample finals 3–6 (exams/final-N.js) from bank.js, in the same layout and points as
+// Builds sample finals 3–10 (exams/final-N.js) from bank.js, in the same layout and points as
 // sample finals 1–2. Weighting: ch. 7–10 (quizzes 7–10) up front, ~10% ch. 12, the rest ch. 2–6.
 // Seeded, so the same exams come out every run. Run after tools/build.mjs:  node tools/make-exams.mjs
 import fs from 'node:fs';
@@ -120,6 +120,7 @@ function transItems(n) {
 function classifyItems() {
   const pool = B.classify.filter((x) => x.tr && (x.cid || ptcKey(x.ex)));
   const C = [...take('c', pool.filter((x) => x.book && x.ch !== 12), 8), ...take('c', pool.filter((x) => x.book && x.ch === 12), 3), ...mix('c', pool.filter((x) => !x.book), 9, 6, 0)];
+  if (C.length < 20) C.push(...shuffle(pool.filter((x) => !C.includes(x))).slice(0, 20 - C.length)); // later finals: the pool has run dry, so repeat
   return shuffle(C).map((x, i) => {
     if (x.book) {
       if (!x.parse) { const g = sig(x.use.replace(/\(.*?\)/g, '')).filter((w) => !['used', 'particle'].includes(w));
@@ -160,7 +161,7 @@ function ecItems() {
   });
 }
 
-for (const n of [3, 4, 5, 6]) {
+for (const n of [3, 4, 5, 6, 7, 8, 9, 10]) {
   R = rng(n * 7919);
   const { items: vocab, matchOpts } = vocabItems();
   const d = DIAGRAMS[(n - 3) % DIAGRAMS.length];
