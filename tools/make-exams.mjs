@@ -1,5 +1,7 @@
 // Builds sample finals 3–10 (exams/final-N.js) from bank.js, in the same layout and points as
-// sample finals 1–2. Weighting: ch. 7–10 (quizzes 7–10) up front, ~10% ch. 12, the rest ch. 2–6.
+// sample finals 1–2. Material is what the student has already seen: mostly the quizzes and the
+// textbook's own examples, ch. 7–10 up front, a little ch. 12 and ch. 2–6. Questions are meant to
+// recur from one final to the next (familiarity is the point), so nothing is held back between finals.
 // Seeded, so the same exams come out every run. Run after tools/build.mjs:  node tools/make-exams.mjs
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -13,7 +15,7 @@ const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t =
 let R = rng(1);
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const is12 = (x) => x.ch === 12 || x.from === 'Q6' || x.from === 'ch. 12';
-const used = new Set(); // across finals 3–6, so they don't repeat each other
+const used = new Set(); // within one final only (cleared per final), so a final never repeats itself
 const keyOf = (k, x) => k + '|' + (x.g || x.p || '') + '|' + (x.a || '').slice(0, 30);
 function take(k, pool, n, { reuse = false } = {}) {
   const fresh = shuffle(pool.filter((x) => !used.has(keyOf(k, x))));
@@ -40,6 +42,7 @@ const noRef = (s) => String(s).replace(/\s*\([^()]*\d[^()]*\)\s*$/, '');
 const GENERIC = ['genitive', 'dative', 'accusative', 'nominative', 'vocative', 'article', 'present', 'imperfect', 'future', 'aorist', 'perfect', 'pluperfect', 'participle'];
 const ptcKey = (ex) => ex && Object.keys(B.ptcExpl).find((k) => B.ptcExpl[k].name === ex.name);
 const isVerb = (a) => /^I /.test(a);
+const fromQuiz = (x) => /^(Q\d+|Mid)$/.test(x.from || '');
 const others = (v, n) => shuffle(B.vocab.filter((w) => w.g !== v.g && isVerb(w.a) === isVerb(v.a) && short(w.a) !== short(v.a))).slice(0, n).map((w) => short(w.a));
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -48,18 +51,13 @@ const CATS = Object.values(B.cats.reduce((m, c) => {
   const k = c.p; if (m[k]) m[k].a += ' · ' + c.a; else m[k] = { ...c }; return m;
 }, {})).map((c) => ({ ...c, items: c.a.split('·').map((x) => x.trim()).filter(Boolean) }));
 
-const DIAGRAMS = [
-  ...B.diagram.filter((d) => !/Mark 1:4/.test(d.ref)).map((d) => ({ g: noRef(d.g), ref: d.ref, key: d.a, note: d.note })),
-  { g: 'οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλ᾽ ἔχῃ ζωὴν αἰώνιον.', ref: 'John 3:16',
-    key: 'ὁ θεὸς | ἠγάπησεν | τὸν κόσμον — subject | verb | direct object\n   οὕτως — adverb (manner) → ἠγάπησεν\n   γάρ — explanatory conjunction\n   ὥστε … ἔδωκεν — result clause → ἠγάπησεν\n      (he) | ἔδωκεν | τὸν υἱόν — subject | verb | direct object\n         τὸν μονογενῆ — attributive adjective → υἱόν\n      ἵνα … — purpose clause → ἔδωκεν\n         πᾶς ὁ πιστεύων | μὴ ἀπόληται — subject | verb\n            εἰς αὐτόν — prep phrase → πιστεύων\n         ἀλλ᾽ (πᾶς …) | ἔχῃ | ζωήν — subject | verb | direct object\n            αἰώνιον — adjective → ζωήν',
-    note: 'One main clause (ὁ θεὸς ἠγάπησεν τὸν κόσμον). ὥστε starts a result clause hanging on ἠγάπησεν; ἵνα starts a purpose clause hanging on ἔδωκεν. ὁ πιστεύων is a substantival participle, the subject of both subjunctives.' },
-  { g: 'τῇ γὰρ χάριτί ἐστε σεσῳσμένοι διὰ πίστεως· καὶ τοῦτο οὐκ ἐξ ὑμῶν, θεοῦ τὸ δῶρον·', ref: 'Eph 2:8',
-    key: '(you) | ἐστε σεσῳσμένοι — subject (implied) | verb (periphrastic perfect)\n   τῇ χάριτι — dative of means → ἐστε σεσῳσμένοι\n   γάρ — explanatory conjunction\n   διὰ πίστεως — prep phrase (means) → ἐστε σεσῳσμένοι\nκαί — joins the clauses\nτοῦτο | (ἐστιν) | οὐκ ἐξ ὑμῶν — subject | implied verb | predicate (source)\nτὸ δῶρον | (ἐστιν) | θεοῦ — subject | implied verb | predicate genitive',
-    note: 'ἐστε + σεσῳσμένοι is a periphrastic perfect: one verb, “you have been saved.” τῇ χάριτι and διὰ πίστεως both hang on it. The last two clauses have no verb — supply ἐστιν.' },
-];
+const DIAGRAMS = B.diagram.map((d) => ({ g: noRef(d.g), ref: d.ref, key: d.a, note: d.note })); // the midterm's own diagrams
 
 function vocabItems() {
-  const V = mix('v', B.vocab, 25, 20, 2);
+  // 18 from the quizzes (12 from quizzes 7–10), 7 from the textbook's vocab lists (6 from ch. 7–10, 1 from ch. 12).
+  const Q = B.vocab.filter(fromQuiz), L = B.vocab.filter((x) => !fromQuiz(x));
+  const V = shuffle([...take('v', Q.filter((x) => x.recent), 12), ...take('v', Q.filter((x) => !x.recent), 6),
+    ...take('v', L.filter((x) => x.recent), 6), ...take('v', L.filter(is12), 1)]);
   const [w, m, t, c] = [V.slice(0, 10), V.slice(10, 15), V.slice(15, 20), V.slice(20, 25)].map(shuffle);
   const items = [];
   w.forEach((v, i) => items.push([1, { id: `1.1.${i + 1}`, type: 'vocab', g: v.g, key: v.a + (v.recent ? '' : ' (review)'), rub: [v.a.split(/[,;]/).flatMap((x) => sig(x.replace(/^I /, '')))] }]));
@@ -103,7 +101,8 @@ function rough(a, need = 0.6) { const w = [...new Set(sig(noRef(head(a) || a)))]
 function transItems(n) {
   const recent = take('t', B.translate.filter((t) => t.recent && !/John 1:15|^ἔδωκεν|ἔλαβον αὐτόν/.test(t.g + t.a)), 1);
   const long = recent[0] || take('t', B.translate.filter((t) => t.g.length > 80 && t.g.length < 260), 1)[0];
-  const rest = take('t', B.translate.filter((t) => !t.recent && t.g.length < 140 && t !== long), 2);
+  const rest = take('t', B.translate.filter((t) => fromQuiz(t) && t.g.length < 140 && t !== long), 2);
+  if (rest.length < 2) rest.push(...take('t', B.translate.filter((t) => t.g.length < 140 && t !== long), 2 - rest.length));
   const items = [long, ...rest].sort((x, y) => y.g.length - x.g.length).map((t, i) => { const r = rough(t.a); return [3, { id: `3.${i + 1}`, pts: i ? 5 : 12, g: plain(t.g), q: 'Translate.', key: t.a, ...r, clue: 'Find the main verb, then its subject and objects; hang the rest on those. The auto-grade checks key words only — compare with the answer and fix the mark if needed.' }]; });
   const P = take('p', B.parse.filter((x) => x.ptc || /aor|perf/.test(x.tense)), 2);
   P.forEach((x, i) => {
@@ -119,7 +118,10 @@ function transItems(n) {
 
 function classifyItems() {
   const pool = B.classify.filter((x) => x.tr && (x.cid || ptcKey(x.ex)));
-  const C = [...take('c', pool.filter((x) => x.book && x.ch !== 12), 8), ...take('c', pool.filter((x) => x.book && x.ch === 12), 3), ...mix('c', pool.filter((x) => !x.book), 9, 6, 0)];
+  // 8 textbook exercises (ch. 7–10), 3 textbook ch. 12, 7 quiz items (recent first), 2 textbook examples from the Concepts app.
+  const qz = pool.filter((x) => fromQuiz(x));
+  const C = [...take('c', pool.filter((x) => x.book && x.ch !== 12), 8), ...take('c', pool.filter((x) => x.book && x.ch === 12), 3),
+    ...take('c', qz.filter((x) => x.recent), 5), ...take('c', qz, 2), ...take('c', pool.filter((x) => !x.book && !fromQuiz(x) && x.recent), 2)];
   if (C.length < 20) C.push(...shuffle(pool.filter((x) => !C.includes(x))).slice(0, 20 - C.length)); // later finals: the pool has run dry, so repeat
   return shuffle(C).map((x, i) => {
     if (x.book) {
@@ -162,7 +164,7 @@ function ecItems() {
 }
 
 for (const n of [3, 4, 5, 6, 7, 8, 9, 10]) {
-  R = rng(n * 7919);
+  R = rng(n * 7919); used.clear();
   const { items: vocab, matchOpts } = vocabItems();
   const d = DIAGRAMS[(n - 3) % DIAGRAMS.length];
   const dw = [...new Set(sig(d.g))].filter((w) => w.length > 3).slice(0, 9);
@@ -171,8 +173,8 @@ for (const n of [3, 4, 5, 6, 7, 8, 9, 10]) {
     ...defItems(), ...furtherItems(), ...ecItems()];
   const src = `// Sample final ${n} — generated by tools/make-exams.mjs from bank.js. Edit the generator, not this file.
 (window.EXAMS ??= {})[${n}] = {
-  title: "GREK 6003: Final Exam — Practice ${n}", sub: "Sample exam ${n} · textbook exercises + quizzes 7–10 up front, with review of ch. 2–6 and 12",
-  store: "sample-final-${n}:v3", pdf: "print/Practice_Final_${n}_Exam.pdf", keyPdf: "print/Practice_Final_${n}_Answer_Key.pdf",
+  title: "GREK 6003: Final Exam — Practice ${n}", sub: "Sample exam ${n} · from your quizzes and the textbook’s examples — ch. 7–10 up front, with review of ch. 2–6 and 12",
+  store: "sample-final-${n}:v4", pdf: "print/Practice_Final_${n}_Exam.pdf", keyPdf: "print/Practice_Final_${n}_Answer_Key.pdf",
   build(add) {
     for (const [part, item] of ${JSON.stringify(items)}) add(part, item);
     return { matchOpts: ${JSON.stringify(matchOpts)}, passage: null, passageRef: "" };
