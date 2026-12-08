@@ -10,7 +10,7 @@
 .mem .ml{margin-top:8px;font-size:13px;opacity:.8}
 .mem .mg{margin-top:4px}.mem .mg span{display:inline-block;padding:2px 8px;margin:2px 2px 0 0;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:14px}
 .mem .mg span.on{background:#7c4dff;color:#fff;border-color:#7c4dff;font-weight:700}
-.mem .mw{margin-top:8px;font-size:13px;opacity:.85}
+.mem .acro{margin-top:8px;padding:6px 8px;border:1px dashed #7c4dff;border-radius:8px;font-size:14px}.mem .acro b{color:#5b2fd6}.mem .mw{margin-top:8px;font-size:13px;opacity:.85}
 .mem a{display:block;margin-top:8px;font-weight:700;color:var(--accent,#3b5bdb);text-decoration:none}`;
   document.head.appendChild(css);
   window.memHTML = function (e) {
@@ -23,6 +23,7 @@
     return `<div class="mem"><b class="l">Remember it</b>
       ${m.tile ? `<div class="peg">Peg word: <b>${e$(m.tile)}</b> → ${e$(e.name)}</div>` : ""}
       ${m.mn ? `<div>${e$(m.mn)}</div>` : ""}
+      ${st && st.acro ? `<div class="acro"><b>🔤 ${e$(st.acro)}</b><div>${e$(st.acroExp).replace(/(^|· |— |: |\. )(\p{L})/gu, '$1<b>$2</b>')}</div></div>` : ""}
       ${st ? `<div class="ml">The ${e$(st.setName)} list — say all ${total}${m.tile ? ", yours is filled in" : ""}:</div>${lists}` : ""}
       ${m.why || (st && !m.tile && st.masterWhy) ? `<div class="mw">${e$(m.why || st.masterWhy)}</div>` : ""}
       ${st ? `<a href="${CONCEPTS}#/recite/${e$(m.set)}" target="_blank" rel="noopener">Recite this list in the Concepts app →</a>` : ""}</div>`;

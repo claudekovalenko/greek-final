@@ -158,7 +158,7 @@ const ALIAS = { 'plpf-intensive': 'plupf-intensive', 'plpf-consummative': 'plupf
   substantival: 'ptc-substantival', adverbial: 'set:ptc-adverbial', periphrastic: 'set:periphrastic' };
 const CARD = Object.fromEntries(J.cards.map((c) => [c.id, c]));
 const mem = {};
-const setMem = (st) => ({ setName: st.name, master: st.masterMnemonic || '', masterWhy: st.masterMnemonicWhy || '',
+const setMem = (st) => ({ setName: st.name, master: st.masterMnemonic || '', masterWhy: st.masterMnemonicWhy || '', acro: st.acronym || '', acroExp: st.acronymExpand || '',
   groups: (st.groups || []).map((g) => ({ name: g.name, key: g.key || '', tiles: J.cards.filter((c) => c.group === g.id && c.tile && c.type !== 'rule').map((c) => [c.tile, c.short || c.name]) })) });
 for (const st of J.sets) mem['set:' + st.id] = { set: st.id, ...setMem(st) };
 for (const c of J.cards) if (c.tile && c.type !== 'rule') mem[c.id] = { set: c.set, tile: c.tile, mn: c.mnemonic || '', why: c.mnemonicWhy || '' };
